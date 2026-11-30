@@ -95,3 +95,28 @@ test("all 40 hand-written listings remain qualitative checks, outside metric eva
     assert.ok(Array.isArray(result.explanations));
   }
 });
+
+test("Explainable AI (XAI) produces token-level attributions and identifies scam drivers", () => {
+  const listing = "No experience needed. Earn $5,000 weekly. Contact us only on WhatsApp and pay a registration fee.";
+  const result = classify(listing);
+  assert.ok(result.tokenAttribution, "tokenAttribution exists");
+  assert.ok(Array.isArray(result.tokenAttribution.topScamDrivers), "topScamDrivers is array");
+  assert.ok(result.tokenAttribution.topScamDrivers.length > 0, "at least one scam driver detected");
+  const scamDriverTerms = result.tokenAttribution.topScamDrivers.map(d => d.term);
+  assert.ok(scamDriverTerms.some(term => ["earn", "fee", "000", "needed"].includes(term)), "expected scam tokens identified");
+  assert.ok(typeof result.tokenAttribution.wordAttributions === "object", "wordAttributions is object");
+  assert.ok(result.tokenAttribution.maxAbsScore > 0, "maxAbsScore is positive");
+});
+
+test("Hybrid Cognitive Reasoner detects manipulation tactics and suggests safety checklist", () => {
+  const { runLocalCognitiveAnalysis, shouldInvokeLlm } = require("../api/llm-reasoning");
+  const listing = "Urgently hiring remote assistants! No experience needed, earn $3,000 weekly. Contact immediately on Telegram to pay the starter kit fee.";
+  const baseResult = classify(listing);
+  assert.ok(shouldInvokeLlm(baseResult, false), "should invoke LLM for high-risk/flagged text");
+  const cognitive = runLocalCognitiveAnalysis(listing, baseResult);
+  assert.equal(cognitive.enabled, true);
+  assert.ok(cognitive.tactics.length >= 2, "detects multiple manipulation tactics");
+  const tacticNames = cognitive.tactics.map(t => t.name);
+  assert.ok(tacticNames.some(n => n.includes("Urgency") || n.includes("Deflection") || n.includes("Harvesting")));
+  assert.ok(cognitive.checklist.length >= 3, "generates candidate checklist");
+});

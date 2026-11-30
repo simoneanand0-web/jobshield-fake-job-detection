@@ -81,6 +81,68 @@ function evidenceFrom(text, rules) {
   });
 }
 
+function explainTokenAttributions(text, vector) {
+  const estimator = weights.estimators.linearSvm;
+  const termContributions = [];
+  const wordAttributions = Object.create(null);
+
+  const indexToContrib = new Map();
+  for (const [index, val] of vector.entries) {
+    const contrib = val * estimator.coef[index];
+    indexToContrib.set(index, contrib);
+  }
+
+  let maxAbsScore = 0.001;
+  for (const [term, index] of Object.entries(weights.tfidf.vocab)) {
+    if (indexToContrib.has(index)) {
+      const score = indexToContrib.get(index);
+      termContributions.push({
+        term,
+        score,
+        weight: estimator.coef[index]
+      });
+      if (Math.abs(score) > maxAbsScore) maxAbsScore = Math.abs(score);
+    }
+  }
+
+  termContributions.sort((a, b) => b.score - a.score);
+
+  const topScamDrivers = termContributions
+    .filter(t => t.score > 0.005)
+    .slice(0, 8)
+    .map(t => ({
+      term: t.term,
+      score: Number(t.score.toFixed(3)),
+      weight: Number(t.weight.toFixed(3)),
+      impact: "Increases scam risk"
+    }));
+
+  const topLegitDrivers = termContributions
+    .filter(t => t.score < -0.005)
+    .reverse()
+    .slice(0, 8)
+    .map(t => ({
+      term: t.term,
+      score: Number(t.score.toFixed(3)),
+      weight: Number(t.weight.toFixed(3)),
+      impact: "Supports legitimacy"
+    }));
+
+  for (const item of termContributions) {
+    if (!item.term.includes(" ")) {
+      const normalized = Math.max(-1, Math.min(1, item.score / maxAbsScore));
+      wordAttributions[item.term] = Number(normalized.toFixed(2));
+    }
+  }
+
+  return {
+    topScamDrivers,
+    topLegitDrivers,
+    wordAttributions,
+    maxAbsScore: Number(maxAbsScore.toFixed(3))
+  };
+}
+
 function classify(text) {
   const vector = sparseTfidf(text);
   const scores = estimatorProbabilities(vector);
@@ -90,6 +152,7 @@ function classify(text) {
   const riskLevel = risk >= 65 ? "High" : risk >= 40 ? "Medium" : "Low";
   const scamEvidence = evidenceFrom(text, scamRules);
   const positiveSignals = evidenceFrom(text, positiveRules);
+  const tokenAttribution = explainTokenAttributions(text, vector);
   return {
     risk,
     riskLevel,
@@ -100,6 +163,7 @@ function classify(text) {
     redFlags:scamEvidence.map(item => item.label),
     explanations:scamEvidence,
     positiveSignals,
+    tokenAttribution,
     signals:vector.tokenCount,
     model:weights.selectedModel,
     modelVersion:MODEL_VERSION,
@@ -152,4 +216,4 @@ function getModelInfo() {
   };
 }
 
-module.exports = {classify, scoreForText, validateListingText, getModelInfo, MODEL_VERSION, MODEL_UPDATED_AT, MAX_LISTING_CHARS};
+module.exports = {classify, scoreForText, explainTokenAttributions, validateListingText, getModelInfo, MODEL_VERSION, MODEL_UPDATED_AT, MAX_LISTING_CHARS};

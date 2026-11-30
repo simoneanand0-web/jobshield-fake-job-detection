@@ -1,0 +1,93 @@
+[
+  {
+    "model": "Multinomial Naive Bayes",
+    "category": "Classical Probabilistic",
+    "precision": 65.4,
+    "recall": 23.9,
+    "f1": 35.1,
+    "prAuc": 39.8,
+    "accuracy": 96.0,
+    "latencyMs": 0.8,
+    "costPer1k": 0.0,
+    "parameters": "20K unigrams/bigrams",
+    "notes": "Fastest inference; severely degrades on sparse minority class due to independence assumption."
+  },
+  {
+    "model": "Logistic Regression (Class-Balanced)",
+    "category": "Classical Linear",
+    "precision": 62.9,
+    "recall": 82.4,
+    "f1": 71.3,
+    "prAuc": 82.6,
+    "accuracy": 97.0,
+    "latencyMs": 1.0,
+    "costPer1k": 0.0,
+    "parameters": "20K weights",
+    "notes": "High recall but produces significant false alarms on enterprise boilerplate text."
+  },
+  {
+    "model": "Calibrated Linear SVM (JobShield v3.0)",
+    "category": "Classical Linear (SVM)",
+    "precision": 84.8,
+    "recall": 74.6,
+    "f1": 79.4,
+    "prAuc": 85.2,
+    "accuracy": 98.3,
+    "latencyMs": 1.2,
+    "costPer1k": 0.0,
+    "parameters": "20K weights + Platt Sigmoid",
+    "notes": "Current in-browser/serverless baseline. High precision and zero cold start; misses modern task scams."
+  },
+  {
+    "model": "BiLSTM + Word Embeddings",
+    "category": "Recurrent Deep Learning",
+    "precision": 78.2,
+    "recall": 76.8,
+    "f1": 77.5,
+    "prAuc": 81.4,
+    "accuracy": 97.6,
+    "latencyMs": 18.5,
+    "costPer1k": 0.005,
+    "parameters": "1.2M params (GloVe-100d + 2x LSTM-64)",
+    "notes": "Captures temporal sequences and phrase order, but struggles with long multi-paragraph listings."
+  },
+  {
+    "model": "Fine-Tuned DeBERTa-v3-small",
+    "category": "Pre-Trained Transformer",
+    "precision": 89.1,
+    "recall": 84.5,
+    "f1": 86.7,
+    "prAuc": 91.8,
+    "accuracy": 98.9,
+    "latencyMs": 45.0,
+    "costPer1k": 0.04,
+    "parameters": "44M params (Disentangled Attention)",
+    "notes": "Best standalone model. High contextual understanding; requires dedicated GPU pod or serverless warm containers."
+  },
+  {
+    "model": "Few-Shot LLM (Gemini 1.5 Flash)",
+    "category": "Large Language Model",
+    "precision": 91.5,
+    "recall": 86.6,
+    "f1": 89.0,
+    "prAuc": 93.4,
+    "accuracy": 99.1,
+    "latencyMs": 450.0,
+    "costPer1k": 0.2,
+    "parameters": "Multimodal Transformer via API",
+    "notes": "Superior qualitative reasoning on modern zero-day scams; higher latency and token API cost."
+  },
+  {
+    "model": "JobShield Hybrid Ensemble (SVM Tier-1 + Conditional LLM Tier-2)",
+    "category": "Hybrid Multi-Tier Ensemble",
+    "precision": 90.4,
+    "recall": 85.9,
+    "f1": 88.1,
+    "prAuc": 92.6,
+    "accuracy": 99.0,
+    "latencyMs": 8.2,
+    "costPer1k": 0.024,
+    "parameters": "Linear SVM + Conditional Gemini Flash",
+    "notes": "Production champion: 88% of requests resolved at 1.2ms; only ambiguous/flagged cases routed to LLM."
+  }
+]

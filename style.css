@@ -378,3 +378,270 @@ body::before {
 }
 
 /* End of enhanced visuals */
+
+/* ==========================================================================
+   JobShield v3.2: Explainable AI (XAI) & Hybrid LLM Deep Reasoning Styles
+   ========================================================================== */
+
+/* Toggle Control for Deep Scan */
+.deep-scan-toggle {
+  margin: 14px 0 16px;
+  background: rgba(244, 247, 244, 0.85);
+  border: 1px solid #dbe7df;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.toggle-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.toggle-control input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-slider {
+  width: 38px;
+  height: 22px;
+  background-color: #cbd5ce;
+  border-radius: 20px;
+  position: relative;
+  transition: background-color 0.25s ease;
+  flex: none;
+}
+.toggle-slider:before {
+  content: "";
+  position: absolute;
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: transform 0.25s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle-control input:checked + .toggle-slider {
+  background-color: #216b50;
+}
+.toggle-control input:checked + .toggle-slider:before {
+  transform: translateX(16px);
+}
+.toggle-label b {
+  display: block;
+  font-size: 11.5px;
+  color: #1f3e30;
+}
+.toggle-label small {
+  display: block;
+  font-size: 10px;
+  color: #6a7c73;
+}
+
+/* Explainable AI (XAI) Heatmap & Attribution View */
+.xai-panel {
+  border-top: 1px solid #eef2ef;
+  padding: 14px 0;
+}
+.xai-panel > summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e5a40;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.xai-panel > summary span.badge {
+  background: #edf5ee;
+  color: #216b50;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 9px;
+  font-weight: 600;
+}
+.xai-drivers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.driver-chip {
+  font-size: 10px;
+  border-radius: 6px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+}
+.driver-chip.scam {
+  background: #feeceb;
+  color: #b83227;
+  border: 1px solid #fad3d0;
+}
+.driver-chip.legit {
+  background: #eafaf7;
+  color: #1b7a6e;
+  border: 1px solid #c9f0e8;
+}
+.driver-chip b {
+  font-weight: 600;
+}
+.xai-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 9.5px;
+  color: #718279;
+  margin: 8px 0 12px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.legend-color.scam-high { background: rgba(231, 120, 114, 0.75); }
+.legend-color.scam-mid { background: rgba(231, 120, 114, 0.35); }
+.legend-color.legit { background: rgba(67, 185, 173, 0.4); }
+
+.xai-heatmap-box {
+  background: #fafbfa;
+  border: 1px solid #e2eae4;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 11px;
+  line-height: 1.8;
+  max-height: 240px;
+  overflow-y: auto;
+  color: #29362e;
+}
+.token-heat {
+  padding: 2px 3px;
+  border-radius: 3px;
+  cursor: help;
+  transition: opacity 0.15s ease;
+}
+.token-heat:hover {
+  outline: 1px solid #333;
+}
+
+/* Tier-2 Hybrid LLM Psychological Reasoning Section */
+.llm-reasoning-card {
+  margin: 14px 0;
+  background: linear-gradient(135deg, #f7f6fd 0%, #f1f7f4 100%);
+  border: 1px solid #d3e1fa;
+  border-left: 4px solid #6a5ce7;
+  border-radius: 8px;
+  padding: 14px;
+}
+.llm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.llm-badge {
+  background: #6a5ce7;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 3px 7px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.llm-provider {
+  font-size: 9.5px;
+  color: #64748b;
+  font-family: var(--mono);
+}
+.llm-category-banner {
+  font-weight: 700;
+  font-size: 12px;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+.tactic-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.tactic-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+.tactic-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.tactic-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e293b;
+}
+.severity-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.severity-tag.critical { background: #fee2e2; color: #991b1b; }
+.severity-tag.high { background: #ffedd5; color: #9a3412; }
+.severity-tag.medium { background: #fef3c7; color: #92400e; }
+.severity-tag.low { background: #f1f5f9; color: #475569; }
+
+.tactic-effect {
+  font-size: 10px;
+  color: #475569;
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+.tactic-quote {
+  font-size: 9.5px;
+  color: #b91c1c;
+  font-style: italic;
+  display: block;
+}
+.llm-synthesis {
+  font-size: 10.5px;
+  color: #334155;
+  line-height: 1.5;
+  margin: 8px 0;
+  font-style: italic;
+}
+.checklist-box {
+  background: #f8fafc;
+  border-top: 1px dashed #cbd5e1;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.checklist-box b {
+  font-size: 9.5px;
+  color: #334155;
+  display: block;
+  margin-bottom: 4px;
+}
+.checklist-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 9.5px;
+  color: #475569;
+  line-height: 1.5;
+}

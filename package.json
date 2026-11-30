@@ -1,1 +1,1 @@
-{"name":"jobshield-demo","version":"1.0.0","private":true,"engines":{"node":">=20.9.0"},"scripts":{"dev":"vercel dev","test":"node --test"},"dependencies":{"@clerk/backend":"^3.31.0"}}
+{"name":"jobshield-demo","version":"3.2.0","private":true,"engines":{"node":">=20.9.0"},"scripts":{"dev":"vercel dev","test":"node --test","benchmark":"python benchmark_models.py"},"dependencies":{"@clerk/backend":"^3.31.0"}}

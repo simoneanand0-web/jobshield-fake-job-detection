@@ -1,5 +1,6 @@
 const {createClerkClient} = require("@clerk/backend");
 const {classify, validateListingText, getModelInfo} = require("./model");
+const {shouldInvokeLlm, analyzeWithLlm} = require("./llm-reasoning");
 
 const authorizedParties = [
   "https://jobshield-fake-job-detection.vercel.app",
@@ -37,5 +38,18 @@ module.exports = async (req, res) => {
 
   const validation = validateListingText(req.body?.text);
   if (validation.error) return res.status(validation.status).json({error:validation.error});
-  return res.status(200).json(classify(validation.text));
+
+  const result = classify(validation.text);
+  const geminiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || req.headers["x-gemini-key"];
+  const wantsDeepScan = req.body?.deepScan === true || req.body?.deepScan === "true";
+
+  if (shouldInvokeLlm(result, wantsDeepScan)) {
+    try {
+      result.llmAnalysis = await analyzeWithLlm(validation.text, result, geminiKey);
+    } catch {
+      // Fallback silently if any unexpected error occurs so Tier-1 SVM result is never disrupted
+    }
+  }
+
+  return res.status(200).json(result);
 };
