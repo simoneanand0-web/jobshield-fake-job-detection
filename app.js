@@ -169,7 +169,8 @@ function saveHistory(result, listingText, listingUrl) {
     trainingExamples:result.trainingExamples,
     model:result.model,
     comparison:result.comparison || [],
-    evaluation:result.evaluation || {}
+    evaluation:result.evaluation || {},
+    identity:result.identity || null
   };
   const items = [item, ...readStored('history')].slice(0, 25);
   if (writeStored('history', items)) currentAnalysisId = item.id;
@@ -196,6 +197,9 @@ document.querySelector('#sampleBtn').onclick = () => {
 document.querySelector('#newCheck').onclick = () => {
   text.value = '';
   document.querySelector('#jobUrl').value = '';
+  document.querySelector('#companyName').value = '';
+  document.querySelector('#jobTitle').value = '';
+  document.querySelector('#jurisdiction').value = '';
   text.dispatchEvent(new Event('input'));
   resetResult();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -250,7 +254,14 @@ document.querySelector('#analyzeBtn').onclick = async () => {
     const deepScan = document.querySelector('#deepScanCheckbox')?.checked ?? true;
     const response = await fetch('/api/analyze', {
       method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`},
-      body:JSON.stringify({text:content, url:document.querySelector('#jobUrl').value.trim(), deepScan})
+      body:JSON.stringify({
+        text:content,
+        url:document.querySelector('#jobUrl').value.trim(),
+        companyName:document.querySelector('#companyName').value.trim(),
+        jobTitle:document.querySelector('#jobTitle').value.trim(),
+        jurisdiction:document.querySelector('#jurisdiction').value.trim(),
+        deepScan
+      })
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not analyze this listing.');
@@ -395,6 +406,12 @@ function downloadReport(result) {
     'OTHER LISTING DETAILS:',
     ...(result.positiveSignals?.length ? result.positiveSignals.map(item => `- ${item.label}: “${item.evidence}”.`) : ['- No listed positive pattern matched.']),
     '',
+    'IDENTITY VERIFICATION:',
+    ...(result.identity?.flags?.length ? result.identity.flags.map(item => `- ${item.severity.toUpperCase()}: ${item.label}`) : ['- No critical domain or email-authentication flags found.']),
+    ...(result.identity?.domainChecks || []).map(item => `- ${item.domain}: ${item.registered?.detail || 'RDAP unknown'}; MX ${item.mail?.mx || 'unknown'}, SPF ${item.mail?.spf || 'unknown'}, DMARC ${item.mail?.dmarc || 'unknown'}`),
+    ...(result.identity?.registry?.results || []).map(item => `- Registry search: ${item.title} ${item.link}`),
+    ...(result.identity?.careers?.results || []).map(item => `- Careers search: ${item.title} ${item.link}`),
+    '',
     'MODEL COMPARISON (HELD-OUT TEST SPLIT; FAKE CLASS):',
     ...(result.comparison || []).map(model => `- ${model.name}: accuracy ${model.accuracy}%, precision ${model.precision}%, recall ${model.recall}%, F1 ${model.f1}%, PR-AUC ${model.prAuc}%`),
     '',
@@ -435,6 +452,31 @@ function attachFeedback() {
   };
 }
 
+function renderIdentityChecks(identity) {
+  if (!identity) return '';
+  const labels = {
+    critical:'Critical', high:'High', medium:'Review', low:'Monitor', ok:'Found', missing:'Missing',
+    weak:'Weak', enforced:'Enforced', quarantine:'Quarantine', monitor:'Monitoring only', unknown:'Unknown',
+    found:'Search results', 'not-found':'No results', unavailable:'Unavailable', skipped:'Skipped',
+    'not-applicable':'N/A'
+  };
+  const badge = (status, severity = '') => `<span class="identity-badge ${severity ? `severity-${escapeHtml(severity)}` : ''}">${escapeHtml(labels[status] || status)}</span>`;
+  const searchBlock = (title, data) => {
+    const results = (data?.results || []).map(item => {
+      let link = '';
+      try { const parsed = new URL(item.link); if (parsed.protocol === 'https:') link = parsed.href; } catch {}
+      return `<li>${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title || link)}</a>` : escapeHtml(item.title || 'Search result')}<small>${escapeHtml(item.snippet || '')}</small></li>`;
+    }).join('');
+    return `<div class="identity-search"><div><b>${title}</b> ${badge(data?.status || 'unavailable')}</div><p>${escapeHtml(data?.detail || 'No result detail available.')}</p>${results ? `<ul>${results}</ul>` : ''}</div>`;
+  };
+  const domains = identity.domainChecks?.length
+    ? identity.domainChecks.map(domain => `<div class="identity-domain"><div class="identity-domain-title"><b>${escapeHtml(domain.domain)}</b>${badge(domain.registered?.status || 'unknown')}</div><p>${escapeHtml(domain.registered?.detail || 'Registration data unavailable.')}</p><small>Recruiter email authentication: MX ${badge(domain.mail?.mx || 'unknown')} · SPF ${badge(domain.mail?.spf || 'unknown')} · DMARC ${badge(domain.mail?.dmarc || 'unknown')}</small></div>`).join('')
+    : '<p class="identity-muted">No company or recruiter domains were detected.</p>';
+  const flags = identity.flags?.length ? `<div class="identity-flags">${identity.flags.map(flag => `<div class="identity-flag severity-${escapeHtml(flag.severity)}">${badge(flag.severity, flag.severity)}<span>${escapeHtml(flag.label)}</span></div>`).join('')}</div>` : '<p class="identity-muted">No critical domain or email-authentication flags were found.</p>';
+  const emails = identity.contacts?.emails?.length ? `<div class="identity-email"><b>Recruiter contact${identity.contacts.emails.length > 1 ? 's' : ''}</b><span>${identity.contacts.emails.map(escapeHtml).join(', ')}</span></div>` : '';
+  return `<section class="identity-panel"><div class="identity-heading"><div><div class="eyebrow">DOMAIN &amp; EMPLOYER CHECKS</div><h3>Identity verification</h3></div><span class="identity-note">These checks are evidence, not proof of authenticity.</span></div>${emails}${flags}<details class="identity-details" open><summary>Domains and email authentication</summary>${domains}</details>${searchBlock('Company registry search', identity.registry)}${searchBlock('Official careers / ATS search', identity.careers)}${!identity.searchConfigured ? '<p class="identity-muted">Set SERPAPI_KEY in Vercel to enable registry and careers searches.</p>' : ''}</section>`;
+}
+
 function render(result, options = {}) {
   const color = result.risk >= 65 ? '#e77872' : result.risk >= 40 ? '#e1a748' : '#43b9ad';
   const flags = result.redFlags?.length
@@ -449,12 +491,15 @@ function render(result, options = {}) {
   const card = document.querySelector('#resultCard');
   card.dataset.risk = result.risk;
   card.classList.add('done');
-  card.innerHTML = `<div class="result-top"><span>ANALYSIS RESULT</span><span class="result-icon">&#9673;</span></div><div class="score-head"><div class="score-ring" style="--risk:${result.risk};--score-color:${color}"><span>${result.risk}</span></div><div class="score-copy"><span class="risk-chip risk-${riskLevel.toLowerCase()}">${escapeHtml(riskLevel)} risk</span><div class="score-title">${escapeHtml(result.verdict)}</div><div class="score-sub">${escapeHtml(result.scoreLabel || 'Uncalibrated model score, not a probability')}</div><div class="agreement-score">Model decision threshold · ${Math.round(Number(result.threshold || 0.5) * 100)}%</div></div></div><div class="eyebrow section-label">SIGNALS FOUND</div><div class="flag-list">${flags}</div>${renderLlmReasoning(result)}<details class="explanation" open><summary>Why this score?</summary><ul>${explanations}</ul>${positiveSignals}<p class="caveat">Exact matched phrases are highlighted. This is a screening signal, not proof; verify the employer directly.</p></details>${renderXaiHeatmap(result, text.value)}${renderComparison(result)}<div class="result-actions"><button id="copyResult">Copy summary</button><button id="downloadReport">Download report</button><button id="againResult">Check another</button></div><div class="feedback-panel"><b>Was this result helpful?</b><div class="feedback-votes"><button type="button" data-feedback="helpful">Yes</button><button type="button" data-feedback="not-helpful">No</button><select id="feedbackReason" aria-label="Optional feedback reason"><option value="">Optional reason</option><option value="false-alarm">It flagged a legitimate listing</option><option value="missed-signal">It missed a warning sign</option><option value="unclear-score">The score was unclear</option></select><button type="button" id="saveFeedback" disabled>Save</button></div><small id="feedbackMessage">Feedback stays in this browser and is not sent to a server.</small></div><div class="result-foot" style="margin-top:13px"><span>MODEL v${escapeHtml(currentModelVersion)} · ${Number(result.trainingExamples || 0).toLocaleString()} LISTINGS</span><b>${Number(result.signals || 0).toLocaleString()} text signals</b></div>`;
+  card.innerHTML = `<div class="result-top"><span>ANALYSIS RESULT</span><span class="result-icon">&#9673;</span></div><div class="score-head"><div class="score-ring" style="--risk:${result.risk};--score-color:${color}"><span>${result.risk}</span></div><div class="score-copy"><span class="risk-chip risk-${riskLevel.toLowerCase()}">${escapeHtml(riskLevel)} risk</span><div class="score-title">${escapeHtml(result.verdict)}</div><div class="score-sub">${escapeHtml(result.scoreLabel || 'Uncalibrated model score, not a probability')}</div><div class="agreement-score">Model decision threshold · ${Math.round(Number(result.threshold || 0.5) * 100)}%</div></div></div><div class="eyebrow section-label">SIGNALS FOUND</div><div class="flag-list">${flags}</div>${renderIdentityChecks(result.identity)}${renderLlmReasoning(result)}<details class="explanation" open><summary>Why this score?</summary><ul>${explanations}</ul>${positiveSignals}<p class="caveat">Exact matched phrases are highlighted. This is a screening signal, not proof; verify the employer directly.</p></details>${renderXaiHeatmap(result, text.value)}${renderComparison(result)}<div class="result-actions"><button id="copyResult">Copy summary</button><button id="downloadReport">Download report</button><button id="againResult">Check another</button></div><div class="feedback-panel"><b>Was this result helpful?</b><div class="feedback-votes"><button type="button" data-feedback="helpful">Yes</button><button type="button" data-feedback="not-helpful">No</button><select id="feedbackReason" aria-label="Optional feedback reason"><option value="">Optional reason</option><option value="false-alarm">It flagged a legitimate listing</option><option value="missed-signal">It missed a warning sign</option><option value="unclear-score">The score was unclear</option></select><button type="button" id="saveFeedback" disabled>Save</button></div><small id="feedbackMessage">Feedback stays in this browser and is not sent to a server.</small></div><div class="result-foot" style="margin-top:13px"><span>MODEL v${escapeHtml(currentModelVersion)} · ${Number(result.trainingExamples || 0).toLocaleString()} LISTINGS</span><b>${Number(result.signals || 0).toLocaleString()} text signals</b></div>`;
   document.querySelector('#copyResult').onclick = () => navigator.clipboard?.writeText(`${riskLevel} risk (${result.risk}/100; score is not a calibrated probability). ${result.redFlags?.join('; ') || 'No strong known pattern matched.'}`).then(() => notify('Summary copied.')).catch(() => notify('Copy unavailable in this browser.'));
   document.querySelector('#downloadReport').onclick = () => downloadReport(result);
   document.querySelector('#againResult').onclick = () => {
     text.value = '';
     document.querySelector('#jobUrl').value = '';
+    document.querySelector('#companyName').value = '';
+    document.querySelector('#jobTitle').value = '';
+    document.querySelector('#jurisdiction').value = '';
     text.dispatchEvent(new Event('input'));
     resetResult();
   };

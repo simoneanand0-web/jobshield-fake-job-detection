@@ -22,6 +22,7 @@ Fraudulent job ads can be used to request fees, collect sensitive information, o
 - **Deep Learning Benchmark:** Full comparative study evaluating Classical ML (Naive Bayes, Logistic Regression, SVM) vs. BiLSTM vs. Fine-Tuned Transformer (DeBERTa-v3) vs. Foundation LLMs across F1-score, PR-AUC, latency, and operational cost.
 - **Interactive Metrics & Calibration:** Held-out confusion matrices, 5-fold stratified cross-validation stability intervals, and customizable decision threshold trade-offs.
 - **Secure Authentication & Zero-Storage Privacy:** Managed Clerk authentication with client-side summaries; raw listing text is analyzed in memory and never stored in a database.
+- **Multi-vector identity checks:** RDAP domain age, recruiter-email MX/SPF/DMARC, and optional public registry and careers/ATS search.
 
 ## How it works
 
@@ -227,3 +228,11 @@ Training writes the deployable JavaScript weights and evaluation metadata to `ap
 - **Author:** [simoneanand0-web](https://github.com/simoneanand0-web)
 - **Dataset:** EMSCAD, distributed via Kaggle under the CC0 label shown on its dataset page; original research citation linked above.
 - **Code license:** No code license file is included. Ask the repository owner before reusing or redistributing this project code.
+
+## Domain, recruiter email, registry, and careers checks
+
+JobShield checks domains found in listing text and the supplied listing URL. RDAP registration dates under 30 days are marked critical. For recruiter email domains it also checks DNS MX, SPF, and DMARC records; a missing record is a warning signal, not proof of fraud. These results appear in a separate identity section so they remain distinct from the historical text classifier score.
+
+Company name, job title, and country are optional inputs for public search. Set `SERPAPI_KEY` as a server-side Vercel environment variable to search official registry sources (MCA in India, SEC EDGAR in the US, Companies House in the UK) and careers/ATS pages (including Workday, Greenhouse, and Lever). Results are links for a human to review, not proof of company registration or a genuine opening. Without the key, domain-age and email-DNS checks still run; search sections report that they are unavailable.
+
+The company name and job title are sent to SerpAPI only when configured. Listing text is not sent to SerpAPI or stored by the app. RDAP and DNS lookups necessarily send the checked domain names to those public services. The API does not fetch arbitrary domains from listing text.
