@@ -195,6 +195,7 @@ document.querySelector('#sampleBtn').onclick = () => {
 };
 
 document.querySelector('#newCheck').onclick = () => {
+  setWorkspaceView('analysis');
   text.value = '';
   document.querySelector('#jobUrl').value = '';
   document.querySelector('#companyName').value = '';
@@ -532,6 +533,161 @@ function showHistory() {
 document.querySelector('#historyNav').onclick = showHistory;
 document.querySelector('#closeHistory').onclick = () => historyDialog.classList.add('hidden');
 historyDialog.addEventListener('click', event => { if (event.target === historyDialog) historyDialog.classList.add('hidden'); });
+
+function setWorkspaceView(view) {
+  const showingIntel = view === 'intel';
+  document.querySelector('#analysisView').classList.toggle('hidden', showingIntel);
+  document.querySelector('#threatIntelView').classList.toggle('hidden', !showingIntel);
+  document.querySelector('#intelNav').classList.toggle('active', showingIntel);
+  document.querySelector('#historyNav').classList.remove('active');
+  document.querySelector('.crumb b').textContent = showingIntel ? 'COMMUNITY THREAT INTELLIGENCE' : 'JOB ANALYSIS';
+  document.querySelector('.top-action').classList.toggle('hidden', showingIntel);
+  if (showingIntel) refreshThreatIntel();
+}
+
+async function callThreatIntel({method = 'GET', params = {}, body = null} = {}) {
+  const query = new URLSearchParams(params);
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (clerk?.session) headers.Authorization = `Bearer ${await getSessionToken()}`;
+  const response = await fetch(`/api/threat-intel${query.size ? `?${query}` : ''}`, {
+    method, headers, ...(body ? {body:JSON.stringify(body)} : {}), cache:'no-store'
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Community intelligence is temporarily unavailable.');
+  return data;
+}
+
+function setIntelUnavailable(message) {
+  const banner = document.querySelector('#intelUnavailable');
+  banner.textContent = message;
+  banner.classList.remove('hidden');
+  document.querySelector('#intelSubmitButton').disabled = true;
+}
+
+function drawIntelTrends(items = []) {
+  const chart = document.querySelector('#intelTrendChart');
+  const max = Math.max(0, ...items.map(item => Number(item.count) || 0));
+  if (!items.length || max === 0) {
+    chart.innerHTML = '<div class="intel-empty"><b>No reviewed reports in this window yet</b><span>Approved community reports will appear here. Empty results do not mean that a scam pattern is absent.</span></div>';
+    return;
+  }
+  chart.innerHTML = items.map(item => {
+    const count = Math.max(0, Number(item.count) || 0);
+    const width = count ? Math.max(3, count / max * 100) : 0;
+    return `<div class="intel-bar-row"><span class="intel-bar-label">${escapeHtml(item.label)}</span><div class="intel-bar-track" role="img" aria-label="${escapeHtml(item.label)}: ${count} reviewed reports"><div class="intel-bar-fill ${count ? 'nonzero' : ''}" style="width:${width}%"></div></div><span class="intel-bar-count">${count}</span></div>`;
+  }).join('');
+}
+
+function renderIntelSearch(data) {
+  const container = document.querySelector('#intelSearchResults');
+  if (!data.reports?.length) {
+    container.innerHTML = `<div class="intel-empty"><b>No reviewed match found for ${escapeHtml(data.value || 'that indicator')}</b><span>This registry may be incomplete. No match is not evidence that an indicator is safe.</span></div>`;
+    return;
+  }
+  container.innerHTML = data.reports.map(report => {
+    const evidence = report.evidenceUrl ? `<a href="${escapeHtml(report.evidenceUrl)}" target="_blank" rel="noopener noreferrer">Review submitted evidence ↗</a>` : '';
+    const date = report.approvedAt ? new Date(report.approvedAt).toLocaleDateString() : 'Date unavailable';
+    return `<article class="intel-result-row"><div class="intel-result-top"><b>${escapeHtml(report.value)}</b><span class="intel-verified">✓ REVIEWED</span></div><p>${escapeHtml(report.categoryLabel || report.category)} · Reviewed ${escapeHtml(date)}</p>${evidence}</article>`;
+  }).join('');
+}
+
+async function refreshThreatIntel() {
+  document.querySelector('#intelUnavailable').classList.add('hidden');
+  try {
+    const data = await callThreatIntel();
+    document.querySelector('#intelVerifiedCount').textContent = Number(data.verifiedIndicators || 0).toLocaleString();
+    document.querySelector('#intelRecentCount').textContent = Number(data.verifiedReports30d || 0).toLocaleString();
+    drawIntelTrends(data.categories || []);
+    const pending = document.querySelector('#intelPendingStat');
+    const adminPanel = document.querySelector('#intelAdminPanel');
+    pending.classList.toggle('hidden', !data.isAdmin);
+    adminPanel.classList.toggle('hidden', !data.isAdmin);
+    document.querySelector('#intelSubmitButton').disabled = false;
+    if (data.isAdmin) await loadIntelReviewQueue();
+  } catch (error) {
+    document.querySelector('#intelVerifiedCount').textContent = '—';
+    document.querySelector('#intelRecentCount').textContent = '—';
+    drawIntelTrends([]);
+    setIntelUnavailable(error.message || 'Community intelligence is not available right now.');
+  }
+}
+
+async function searchIntel(event) {
+  event?.preventDefault();
+  const results = document.querySelector('#intelSearchResults');
+  results.innerHTML = '<div class="intel-empty"><span>Searching reviewed reports…</span></div>';
+  try {
+    const data = await callThreatIntel({params:{view:'search', type:document.querySelector('#intelSearchType').value, q:document.querySelector('#intelSearchValue').value.trim()}});
+    renderIntelSearch(data);
+  } catch (error) {
+    results.innerHTML = `<div class="intel-empty"><b>Search unavailable</b><span>${escapeHtml(error.message)}</span></div>`;
+  }
+}
+
+function renderIntelQueue(reports = []) {
+  document.querySelector('#intelReviewCount').textContent = reports.length.toLocaleString();
+  const queue = document.querySelector('#intelReviewQueue');
+  if (!reports.length) {
+    queue.innerHTML = '<div class="intel-empty"><b>Queue is clear</b><span>No reports are waiting for review.</span></div>';
+    return;
+  }
+  queue.innerHTML = reports.map(report => `<article class="intel-review-item" data-report-id="${escapeHtml(report.id)}"><h3>${escapeHtml(report.value)}</h3><div class="intel-review-meta"><span>${escapeHtml(report.type)}</span><span>${escapeHtml(report.category)}</span><span>Submitted ${escapeHtml(new Date(report.submittedAt).toLocaleString())}</span></div>${report.notes ? `<p>${escapeHtml(report.notes)}</p>` : ''}${report.evidenceUrl ? `<a href="${escapeHtml(report.evidenceUrl)}" target="_blank" rel="noopener noreferrer">Open evidence ↗</a>` : '<p>No evidence link supplied. Review the report before approval.</p>'}<div class="intel-review-actions"><button type="button" data-intel-decision="approve">Approve and publish</button><button type="button" data-intel-decision="reject">Reject</button></div></article>`).join('');
+}
+
+async function loadIntelReviewQueue() {
+  const queue = document.querySelector('#intelReviewQueue');
+  queue.innerHTML = '<div class="intel-empty"><span>Loading pending reports…</span></div>';
+  try {
+    const data = await callThreatIntel({params:{view:'queue'}});
+    renderIntelQueue(data.reports || []);
+  } catch (error) {
+    queue.innerHTML = `<div class="intel-empty"><b>Review queue unavailable</b><span>${escapeHtml(error.message)}</span></div>`;
+  }
+}
+
+document.querySelector('#intelNav').onclick = () => setWorkspaceView('intel');
+document.querySelector('#historyNav').addEventListener('click', () => setWorkspaceView('analysis'));
+document.querySelector('#intelSearchForm').addEventListener('submit', searchIntel);
+document.querySelector('#intelRefreshQueue').onclick = loadIntelReviewQueue;
+document.querySelector('#intelSubmitForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = document.querySelector('#intelSubmitStatus');
+  const button = document.querySelector('#intelSubmitButton');
+  status.textContent = '';
+  status.classList.remove('error');
+  button.disabled = true;
+  try {
+    const result = await callThreatIntel({method:'POST', body:{
+      action:'submit', type:document.querySelector('#intelSubmitType').value,
+      value:document.querySelector('#intelSubmitValue').value.trim(),
+      category:document.querySelector('#intelCategory').value,
+      evidenceUrl:document.querySelector('#intelEvidence').value.trim(),
+      notes:document.querySelector('#intelNotes').value.trim()
+    }});
+    status.textContent = result.message || 'Submitted for moderator review.';
+    document.querySelector('#intelSubmitForm').reset();
+    await refreshThreatIntel();
+  } catch (error) {
+    status.textContent = error.message || 'Could not submit this report.';
+    status.classList.add('error');
+  } finally { button.disabled = false; }
+});
+document.querySelector('#intelReviewQueue').addEventListener('click', async event => {
+  const button = event.target.closest('button[data-intel-decision]');
+  const card = button?.closest('[data-report-id]');
+  if (!button || !card) return;
+  button.disabled = true;
+  try {
+    const result = await callThreatIntel({method:'POST', body:{action:'moderate', id:card.dataset.reportId, decision:button.dataset.intelDecision}});
+    notify(result.status === 'approved' ? 'Indicator approved and added to public search.' : 'Report rejected.');
+    await refreshThreatIntel();
+  } catch (error) {
+    notify(error.message || 'Could not review this report.');
+    button.disabled = false;
+  }
+});
+
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     historyDialog.classList.add('hidden');
