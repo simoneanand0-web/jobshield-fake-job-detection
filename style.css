@@ -158,6 +158,7 @@ button { cursor: pointer; }
 .login-card {
   padding: 40px clamp(28px, 6vw, 88px);
   max-width: 600px;
+  min-width: 0;
   width: 100%;
   justify-self: center;
   align-self: center;
@@ -188,15 +189,26 @@ button { cursor: pointer; }
 }
 
 .auth-panel {
+  min-width: 0;
+  width: 100%;
+}
+
+#clerk-auth { min-height: 170px; width: 100%; max-width: 100%; }
+#clerk-auth .cl-rootBox,
+#clerk-auth .cl-cardBox {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.auth-loading {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 28px 16px;
+  text-align: center;
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 16px;
   box-shadow: var(--shadow-md);
 }
-
-#clerk-auth { min-height: 170px; }
-.auth-loading { color: var(--muted); font-size: 13px; padding: 28px 8px; text-align: center; }
 
 .auth-status {
   margin-top: 10px;
@@ -1808,12 +1820,15 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 900px) {
-  .login { grid-template-columns: 1fr; }
-  .login-aside { margin: 0 16px 24px; }
+  .login { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+  .login-aside { margin: 0 16px 24px; min-width: 0; }
   .hero-banner { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 720px) {
+  .login-card { padding: 28px 18px; }
+  .login-aside { margin: 0 12px 20px; padding: 24px 18px; border-radius: 20px; }
+  .preview-score-banner { flex-direction: column; align-items: flex-start; }
   .sidebar {
     position: relative;
     width: 100%;

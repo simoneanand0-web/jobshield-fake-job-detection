@@ -20,6 +20,7 @@ let activeDeepDiveTab = 'overview';
 
 function mountSignIn() {
   if (signInMounted) return;
+  authMount.innerHTML = '';
   clerk.mountSignIn(authMount, {
     routing: 'hash',
     withSignUp: true,
@@ -120,7 +121,7 @@ async function initializeAuth() {
     await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
     clerk.addListener(({ user }) => updateAuthView(user));
     updateAuthView(clerk.user);
-    setAuthStatus('Secured by Clerk.');
+    setAuthStatus('');
   } catch (error) {
     setAuthStatus(error.message || 'Secure sign-in could not start. Please reload the page.', 'error');
   }
