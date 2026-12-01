@@ -1,20 +1,409 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f5fb"><title>JobShield — Job scam detector</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head><body>
-<section id="login" class="login">
-  <div class="login-card">
-    <div class="brand"><div class="brand-icon">J<span>&#10003;</span></div><span>jobshield</span></div>
-    <div class="eyebrow">TRUSTED WORK STARTS HERE</div>
-    <h1>Spot the red flags.<br><em>Keep your next move safe.</em></h1>
-    <p class="muted">Sign in or create an account to analyze job offers with our scam detection model.</p>
-    <div id="clerk-auth"><div class="auth-loading">Loading secure sign-in...</div></div>
-    <div id="authStatus" class="auth-status" role="status" aria-live="polite"></div>
-    <div class="login-foot">A safer search starts with a second look.</div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>JobShield — AI Job Scam Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="login" class="login">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span>jobshield</span>
+        <span class="brand-tag">HYBRID AI</span>
+      </div>
+
+      <div class="eyebrow">AI-POWERED RECRUITMENT SECURITY</div>
+      <h1>Spot fake jobs.<br><em>Protect your next move.</em></h1>
+      <p class="muted">Screen suspicious job listings in seconds using calibrated machine learning, token-level XAI heatmaps, and Tier-2 cognitive scam analysis.</p>
+
+      <div class="auth-panel">
+        <div id="clerk-auth"><div class="auth-loading">Loading secure sign-in…</div></div>
+        <div id="authStatus" class="auth-status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="login-demo-row">
+        <button type="button" class="demo-preview-btn" id="openLoginPreview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Preview live XAI &amp; Tier-2 scan demo
+        </button>
+      </div>
+
+      <div class="login-foot">Zero job descriptions are stored on our servers. Verified by Clerk.</div>
+    </div>
+
+    <div class="login-aside">
+      <div class="aside-grid-bg" aria-hidden="true"></div>
+      <div class="aside-top">
+        <span class="aside-pill"><span class="live-dot"></span> HYBRID ENGINE · v3.2</span>
+        <span>SVM + XAI + LLM</span>
+      </div>
+
+      <!-- Realistic Live Threat Preview Card -->
+      <div class="threat-preview" aria-hidden="true">
+        <div class="scan-beam"></div>
+        <div class="tp-header">
+          <div class="tp-title-wrap">
+            <span class="tp-label">LIVE THREAT PREVIEW</span>
+            <strong class="tp-job-title">Remote Assistant · $4,500 / week</strong>
+          </div>
+          <div class="tp-score-pill">
+            <strong>92</strong>
+            <span>HIGH RISK</span>
+          </div>
+        </div>
+
+        <div class="tp-heatmap">
+          “Urgent hiring! Earn <mark class="tp-mark high">$4,500/wk</mark> from home with <mark class="tp-mark mid">no interview</mark>. Contact HR on <mark class="tp-mark high">Telegram</mark> and pay a small <mark class="tp-mark high">refundable fee</mark> for training kit…”
+        </div>
+
+        <div class="tp-tactics">
+          <span class="tp-chip danger">⚡ Off-Platform Deflection</span>
+          <span class="tp-chip warn">💰 Advance-Fee Trap</span>
+          <span class="tp-chip info">⏳ Artificial Urgency</span>
+        </div>
+
+        <div class="tp-weights">
+          <div class="tp-weight-row">
+            <span>fee</span>
+            <div class="tp-bar"><i style="width:88%"></i></div>
+            <b>+0.24</b>
+          </div>
+          <div class="tp-weight-row">
+            <span>telegram</span>
+            <div class="tp-bar"><i style="width:80%"></i></div>
+            <b>+0.21</b>
+          </div>
+          <div class="tp-weight-row">
+            <span>earn</span>
+            <div class="tp-bar"><i style="width:74%"></i></div>
+            <b>+0.19</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="aside-copy">
+        <h2>Explainable verdicts,<br>not black-box guesses.</h2>
+        <div class="aside-capabilities">
+          <div class="cap-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <div><b>SHAP-Style Word Heatmap</b><span>See exact scam words driving the risk score</span></div>
+          </div>
+          <div class="cap-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <div><b>Tier-2 Cognitive Audit</b><span>Catches modern Telegram, crypto &amp; UPI scams</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aside-stats">
+        <div class="stat-tile">
+          <strong>17,880+</strong>
+          <span>EMSCAD Corpus</span>
+        </div>
+        <div class="stat-tile">
+          <strong>92.6%</strong>
+          <span>Hybrid PR-AUC</span>
+        </div>
+        <div class="stat-tile">
+          <strong>&lt; 2 sec</strong>
+          <span>Full Audit</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span>jobshield</span>
+      </div>
+
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Primary">
+        <button class="nav active" id="analyzeNav" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Analyze a job</span>
+        </button>
+        <button class="nav" id="historyNav" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Recent checks</span>
+        </button>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="side-protect">
+          <div class="shield-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <b>Privacy-first scanning</b>
+          <span>Job descriptions are never stored on our servers. History stays in your browser.</span>
+        </div>
+        <div class="profile">
+          <div class="avatar" id="profileAvatar">J</div>
+          <div class="profile-info">
+            <b id="profileName">JobShield member</b>
+            <small id="profileEmail"></small>
+          </div>
+          <div id="clerk-user-button" class="clerk-user-button"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="crumb">WORKSPACE <span>/</span> <b>JOB ANALYSIS</b></div>
+          <div class="date-line"><span class="live-dot"></span> HYBRID DETECTION ONLINE</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="top-action mobile-only" id="mobileHistoryBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            History
+          </button>
+          <button class="top-action" id="newCheck" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            New check
+          </button>
+          <div id="mobileUserMount" class="mobile-user-mount"></div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="hero-banner">
+          <div class="hero-copy">
+            <div class="eyebrow">YOUR NEXT OPPORTUNITY, VERIFIED</div>
+            <h1>Is this job the <em>real deal?</em></h1>
+            <p>Paste any job post or recruiter message for instant ML scoring, SHAP-style token highlighting, and AI manipulation detection.</p>
+          </div>
+          <div class="model-badge">
+            <span class="badge-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <div>
+              <div class="badge-title">JOBSHIELD HYBRID <i>·</i> <b id="modelVersion">v3.2.0</b></div>
+              <small id="modelUpdated">CALIBRATED SVM + TIER-2 LLM</small>
+            </div>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <!-- Left Input Panel -->
+          <section class="input-card">
+            <div class="card-head">
+              <div>
+                <div class="step">01 <span>· LISTING DETAILS</span></div>
+                <h2>What did they post?</h2>
+              </div>
+              <div class="sample-pills">
+                <button class="sample-pill danger" id="sampleBtn" type="button" title="Load a classic advance-fee reshipping scam">Reshipping Scam</button>
+                <button class="sample-pill warn" id="sampleModernBtn" type="button" title="Load a modern Telegram/UPI task scam">Telegram Scam</button>
+                <button class="sample-pill safe" id="sampleLegitBtn" type="button" title="Load a legitimate engineering job description">Legit Role</button>
+              </div>
+            </div>
+
+            <div class="url-row">
+              <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </span>
+              <input id="jobUrl" placeholder="Paste job listing URL to auto-import (optional)">
+              <button type="button" class="import-button" id="importUrlBtn">Import text</button>
+            </div>
+
+            <div class="textarea-wrap">
+              <textarea id="jobText" maxlength="12000" placeholder="Paste the job description here…&#10;&#10;Include salary promises, responsibilities, application instructions, and recruiter messages (WhatsApp/Telegram) for the most accurate hybrid audit."></textarea>
+              <div class="textarea-foot">
+                <span>Avoid pasting sensitive personal IDs or passwords.</span>
+                <span id="charCount">0 / 12,000</span>
+              </div>
+            </div>
+
+            <div class="deep-scan-toggle">
+              <label class="toggle-control">
+                <input type="checkbox" id="deepScanCheckbox" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">
+                  <b>AI Deep Reasoning (Hybrid Tier-2)</b>
+                  <small>Audits psychological urgency, Telegram/WhatsApp deflection &amp; fee traps</small>
+                </span>
+              </label>
+            </div>
+
+            <button class="primary analyze" id="analyzeBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Analyze listing</span>
+              <span class="arrow">→</span>
+            </button>
+
+            <div class="privacy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>History and feedback are stored locally in your browser only.</span>
+            </div>
+          </section>
+
+          <!-- Right Verdict Summary Panel -->
+          <aside class="right-col">
+            <div class="result-card" id="resultCard">
+              <div class="result-top">
+                <span>ANALYSIS SUMMARY</span>
+                <span class="result-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+              </div>
+              <div class="empty-state">
+                <div class="scan-art">
+                  <div class="scan-ring-pulse"></div>
+                  <div class="scan-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </div>
+                </div>
+                <h3>Ready to inspect</h3>
+                <p>Choose a sample preset or paste a job post to view the risk score, XAI word heatmap, and cognitive tactic breakdown.</p>
+                <div class="pipeline-steps-preview">
+                  <span>1. TF-IDF + SVM</span>
+                  <span>2. XAI Weights</span>
+                  <span>3. Tier-2 Audit</span>
+                </div>
+              </div>
+              <div class="result-foot">
+                <span>CLASSIFIER</span>
+                <b>Calibrated Linear SVM</b>
+              </div>
+            </div>
+
+            <div class="how-card" id="dueDiligenceCard">
+              <div class="eyebrow">DUE DILIGENCE CHECKLIST</div>
+              <h3>Three checks worth making</h3>
+              <div class="check-item">
+                <span>01</span>
+                <div><b>Verify the company domain</b><small>Confirm the job appears on their official careers page.</small></div>
+              </div>
+              <div class="check-item">
+                <span>02</span>
+                <div><b>Never pay upfront fees</b><small>Legitimate employers don't charge for training, kits, or ID checks.</small></div>
+              </div>
+              <div class="check-item">
+                <span>03</span>
+                <div><b>Guard banking &amp; IDs</b><small>Don't send Aadhaar, SSN, or bank credentials over chat.</small></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Full-Width Deep Dive Deck (Populated after Analysis) -->
+        <section id="analysisDeepDive" class="deep-dive hidden" aria-live="polite"></section>
+
+        <div class="bottom-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>JobShield is a decision-support research tool. Always verify employers directly.</span>
+          <a href="#" id="aboutModel">View Model Card &amp; Metrics →</a>
+        </div>
+      </div>
+    </main>
   </div>
-  <div class="login-aside">
-    <div class="aside-top"><span>JOB SEEKER SAFETY REPORT</span><span>2025 / 26</span></div>
-    <div class="aside-graphic" aria-hidden="true"><div class="graphic-glow"></div><svg viewBox="0 0 430 235" role="presentation"><defs><linearGradient id="shieldGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a99bff"/><stop offset="1" stop-color="#6a5ce7"/></linearGradient><linearGradient id="cardGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#edeaff"/></linearGradient></defs><circle cx="220" cy="114" r="104" fill="none" stroke="#ffffff" stroke-opacity=".12"/><circle cx="220" cy="114" r="82" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-dasharray="3 8"/><g transform="translate(23 67) rotate(-5 90 55)"><rect width="174" height="112" rx="15" fill="url(#cardGradient)" opacity=".97"/><circle cx="23" cy="25" r="10" fill="#e7e3ff"/><path d="M19 25h8M23 21v8" stroke="#6559df" stroke-width="2" stroke-linecap="round"/><rect x="43" y="20" width="91" height="7" rx="3.5" fill="#29334d" opacity=".8"/><rect x="43" y="33" width="61" height="5" rx="2.5" fill="#a5abc2"/><rect x="16" y="53" width="142" height="1" fill="#e1e1ed"/><rect x="17" y="67" width="111" height="6" rx="3" fill="#d6d7e5"/><rect x="17" y="81" width="91" height="6" rx="3" fill="#e4e4ef"/><rect x="17" y="96" width="48" height="6" rx="3" fill="#a99bff"/></g><g transform="translate(212 28)"><path d="M66 0 119 21v45c0 40-22 68-53 84C35 134 13 106 13 66V21L66 0Z" fill="url(#shieldGradient)" stroke="#d7d1ff" stroke-width="2"/><path d="m43 70 16 16 32-36" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="15" r="5" fill="#a6fff0"/><circle cx="8" cy="113" r="4" fill="#a6fff0"/></g><g transform="translate(250 165)"><rect width="145" height="43" rx="13" fill="#fff" fill-opacity=".96"/><circle cx="22" cy="21" r="8" fill="#dff8f3"/><path d="m18 21 3 3 5-6" fill="none" stroke="#2aa99a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="39" y="16" width="83" height="6" rx="3" fill="#334058" opacity=".75"/><rect x="39" y="26" width="56" height="4" rx="2" fill="#a1a8bd"/></g></svg><span class="graphic-caption">SECURE JOB REVIEW <i>·</i> 01</span></div><div class="big-stat">Pause<span>before you share personal details or accept an offer.</span></div>
-    <div class="aside-rule"></div>
-    <p>Before you share personal details, take a moment to check the offer.</p>
-    <div class="aside-bottom"><span>BUILT FOR BETTER DECISIONS</span><span>01 - 03</span></div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="historyDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <section class="modal-card">
+      <header class="modal-header">
+        <div>
+          <div class="eyebrow">LOCAL BROWSER STORAGE</div>
+          <h2 id="historyTitle">Recent checks</h2>
+        </div>
+        <button id="closeHistory" class="icon-button" aria-label="Close history" type="button">×</button>
+      </header>
+      <div id="historyList" class="history-list"></div>
+      <footer class="modal-footer">
+        <small>Only summaries are stored locally. Full listing text is never saved.</small>
+        <button id="clearHistory" class="text-button" type="button">Clear history</button>
+      </footer>
+    </section>
   </div>
-</section>
-<div id="app" class="shell hidden"><aside class="sidebar"><div class="brand"><div class="brand-icon">J<span>✓</span></div><span>jobshield</span></div><div class="side-label">WORKSPACE</div><button class="nav active"><span>⌕</span> Analyze a job</button><button class="nav" id="historyNav"><span>◷</span> Recent checks</button><div class="side-bottom"><div class="side-protect"><div class="shield-icon">✳</div><b>Stay one step ahead</b><span>Check an offer before you share your details.</span></div><div class="profile"><div class="avatar" id="profileAvatar">J</div><div class="profile-info"><b id="profileName">JobShield member</b><small id="profileEmail"></small></div><div id="clerk-user-button" class="clerk-user-button"></div></div></div></aside><main class="main"><header class="topbar"><div><div class="crumb">WORKSPACE <span>/</span> <b>JOB ANALYSIS</b></div><div class="date-line"><span class="live-dot"></span> DETECTION SYSTEM ONLINE</div></div><button class="top-action" id="newCheck">＋ New check</button></header><div class="content"><div class="heading-row"><div><div class="eyebrow">YOUR NEXT OPPORTUNITY, VERIFIED</div><h1>Is this job the <em>real deal?</em></h1><p class="muted">Paste a listing and we’ll look for common scam signals in seconds.</p></div><div class="model-badge"><span>✳</span> JOBSHIELD HYBRID MODEL <i>·</i> <b id="modelVersion">v3.2.0</b><small id="modelUpdated">UPDATED NOV 2026</small></div></div><div class="workspace-grid"><section class="input-card"><div class="card-head"><div><div class="step">01 <span>· LISTING DETAILS</span></div><h2>What did they post?</h2></div><button class="text-button" id="sampleBtn">Try a sample ↗</button></div><div class="url-row"><span class="field-icon">↗</span><input id="jobUrl" placeholder="Paste job listing URL (optional)"><button type="button" class="import-button" id="importUrlBtn">Import text</button></div><div class="textarea-wrap"><textarea id="jobText" maxlength="12000" placeholder="Paste the job description here…&#10;&#10;Include the responsibilities, pay, application process, and any messages from the recruiter for a more useful analysis."></textarea><div class="textarea-foot"><span>Keep personal information private before pasting.</span><span id="charCount">0 / 12,000</span></div></div><div class="notice"><span>ⓘ</span><div><b>Quick tip</b><span>Legitimate employers won't ask you to pay for a job or share bank details before you're hired.</span></div></div><div class="deep-scan-toggle"><label class="toggle-control"><input type="checkbox" id="deepScanCheckbox" checked><span class="toggle-slider"></span><span class="toggle-label"><b>⚡ AI Deep Reasoning (Hybrid Tier-2)</b><small>Runs cognitive manipulation, urgency, and fraud vector analysis</small></span></label></div><button class="primary analyze" id="analyzeBtn"><span>✳</span> Analyze listing <span class="arrow">→</span></button><div class="privacy"><span>▣</span> History and feedback are saved only in this browser; listing text is not stored.</div></section><aside class="right-col"><div class="result-card" id="resultCard"><div class="result-top"><span>ANALYSIS RESULT</span><span class="result-icon">◉</span></div><div class="empty-state"><div class="scan-art"><div class="scan-circle">⌕</div><div class="scan-line"></div><div class="scan-line short"></div></div><h3>Your results will show up here</h3><p>We’ll check for patterns that commonly appear in fraudulent job listings.</p></div><div class="result-foot"><span>MODEL</span><b>Ensemble classifier</b></div></div><div class="how-card"><div class="eyebrow">A LITTLE DUE DILIGENCE</div><h3>Three checks worth making</h3><div class="check-item"><span>01</span><div><b>Verify the company</b><small>Find the role on its official careers page.</small></div><i>↗</i></div><div class="check-item"><span>02</span><div><b>Question upfront fees</b><small>A real employer won't charge you to apply.</small></div><i>↗</i></div><div class="check-item"><span>03</span><div><b>Protect your information</b><small>Don't share banking details during hiring.</small></div><i>↗</i></div></div></aside></div><div class="bottom-note"><span>✳</span> JobShield is a decision-support demo. Always verify a job directly with the employer. <a href="#" id="aboutModel">About this model ↗</a></div></div></main></div><div id="historyDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><section class="modal-card"><header class="modal-header"><div><div class="eyebrow">YOUR BROWSER</div><h2 id="historyTitle">Recent checks</h2></div><button id="closeHistory" class="icon-button" aria-label="Close history">×</button></header><div id="historyList" class="history-list"></div><footer class="modal-footer"><small>Only summaries are saved here. Job description text is not stored.</small><button id="clearHistory" class="text-button">Clear history</button></footer></section></div><div id="modelInfoDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modelInfoTitle"><section class="modal-card model-card"><header class="modal-header"><div><div class="eyebrow">TRANSPARENT BY DESIGN</div><h2 id="modelInfoTitle">About this model</h2></div><button id="closeModelInfo" class="icon-button" aria-label="Close model information">×</button></header><div id="modelInfoBody" class="model-info-body"><div class="model-loading">Loading the current dataset and evaluation results…</div></div></section></div><div id="toast" class="toast"></div><script src="app.js"></script><script src="theme.js"></script></body></html>
+
+  <div id="modelInfoDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modelInfoTitle">
+    <section class="modal-card model-card">
+      <header class="modal-header">
+        <div>
+          <div class="eyebrow">TRANSPARENT BY DESIGN</div>
+          <h2 id="modelInfoTitle">About this model</h2>
+        </div>
+        <button id="closeModelInfo" class="icon-button" aria-label="Close model information" type="button">×</button>
+      </header>
+      <div id="modelInfoBody" class="model-info-body">
+        <div class="model-loading">Loading dataset and evaluation results…</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Interactive Login Preview Modal (Accessible before signing in) -->
+  <div id="loginPreviewDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginPreviewTitle">
+    <section class="modal-card preview-modal-card">
+      <header class="modal-header">
+        <div>
+          <div class="eyebrow">INTERACTIVE SAMPLE AUDIT</div>
+          <h2 id="loginPreviewTitle">How JobShield catches modern scams</h2>
+        </div>
+        <button id="closeLoginPreview" class="icon-button" aria-label="Close demo preview" type="button">×</button>
+      </header>
+      <div class="preview-modal-body">
+        <div class="preview-score-banner">
+          <div class="preview-score-badge">94 / 100 · HIGH RISK</div>
+          <div>
+            <b>Modern Telegram &amp; Advance-Fee Scam Detected</b>
+            <small>Combined Tier-1 Linear SVM + Tier-2 Cognitive Tactic Audit</small>
+          </div>
+        </div>
+
+        <div class="preview-block">
+          <h4>1. Explainable AI (XAI) Word Heatmap</h4>
+          <p class="preview-heatmap-text">
+            “URGENT PART-TIME ROLE: Earn <mark class="prev-scam" title="+0.38 scam driver">$3,800/week</mark> rating hotel listings from home. <mark class="prev-scam" title="+0.29 scam driver">No experience</mark> or interview needed. Message our coordinator on <mark class="prev-scam" title="+0.33 scam driver">Telegram</mark> immediately and pay a <mark class="prev-scam" title="+0.36 scam driver">refundable fee</mark> of ₹1,500 via UPI to activate your account.”
+          </p>
+        </div>
+
+        <div class="preview-block">
+          <h4>2. Tier-2 Cognitive Manipulation Audit</h4>
+          <div class="preview-tactics-grid">
+            <div class="preview-tactic">
+              <div class="pt-head"><b>Off-Platform Channel Deflection</b><span class="sev high">HIGH</span></div>
+              <p>Moves candidates off verifiable company email to encrypted Telegram DMs to evade moderation.</p>
+            </div>
+            <div class="preview-tactic">
+              <div class="pt-head"><b>Premature Financial Harvesting</b><span class="sev critical">CRITICAL</span></div>
+              <p>Requests a "refundable activation fee" via UPI before onboarding—classic advance-fee fraud.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-modal-foot">
+          <span>Sign in on the left to analyze your own listings or import URLs.</span>
+          <button type="button" class="primary" id="previewCloseCta">Got it, sign in to try →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
