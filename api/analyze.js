@@ -1,6 +1,7 @@
 const {createClerkClient} = require("@clerk/backend");
 const {classify, validateListingText, getModelInfo} = require("./model");
 const {shouldInvokeLlm, analyzeWithLlm} = require("./llm-reasoning");
+const {inspectIdentity} = require("./identity");
 
 const authorizedParties = [
   "https://jobshield-fake-job-detection.vercel.app",
@@ -40,6 +41,18 @@ module.exports = async (req, res) => {
   if (validation.error) return res.status(validation.status).json({error:validation.error});
 
   const result = classify(validation.text);
+  const identityPromise = inspectIdentity({
+    text:validation.text,
+    url:req.body?.url,
+    companyName:req.body?.companyName,
+    jobTitle:req.body?.jobTitle,
+    jurisdiction:req.body?.jurisdiction
+  }).catch(() => ({
+    contacts:{emails:[], emailDomains:[], domains:[]}, domainChecks:[],
+    registry:{status:'unavailable', detail:'Registry search failed.', results:[]},
+    careers:{status:'unavailable', detail:'Careers search failed.', results:[]},
+    flags:[], searchConfigured:Boolean(process.env.SERPAPI_KEY)
+  }));
   const geminiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || req.headers["x-gemini-key"];
   const wantsDeepScan = req.body?.deepScan === true || req.body?.deepScan === "true";
 
@@ -50,6 +63,8 @@ module.exports = async (req, res) => {
       // Fallback silently if any unexpected error occurs so Tier-1 SVM result is never disrupted
     }
   }
+
+  result.identity = await identityPromise;
 
   return res.status(200).json(result);
 };

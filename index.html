@@ -149,6 +149,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span>Recent checks</span>
         </button>
+        <button class="nav" id="intelNav" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span>Threat intelligence</span>
+        </button>
       </nav>
 
       <div class="side-bottom">
@@ -177,6 +181,10 @@
           <div class="date-line"><span class="live-dot"></span> HYBRID DETECTION ONLINE</div>
         </div>
         <div class="topbar-actions">
+          <button class="top-action mobile-only" id="mobileIntelBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Intel
+          </button>
           <button class="top-action mobile-only" id="mobileHistoryBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             History
@@ -189,7 +197,7 @@
         </div>
       </header>
 
-      <div class="content">
+      <div class="content" id="analysisView">
         <section class="hero-banner">
           <div class="hero-copy">
             <div class="eyebrow">YOUR NEXT OPPORTUNITY, VERIFIED</div>
@@ -229,6 +237,15 @@
               <input id="jobUrl" placeholder="Paste job listing URL to auto-import (optional)">
               <button type="button" class="import-button" id="importUrlBtn">Import text</button>
             </div>
+
+            <details class="identity-inputs">
+              <summary>Company registry &amp; domain verification <span>OPTIONAL</span></summary>
+              <div class="identity-fields">
+                <label>Company name<input id="companyName" maxlength="100" placeholder="e.g. Acme Ltd"></label>
+                <label>Job title<input id="jobTitle" maxlength="100" placeholder="e.g. Product designer"></label>
+                <label>Company country<input id="jurisdiction" maxlength="60" placeholder="e.g. India, United States"></label>
+              </div>
+            </details>
 
             <div class="textarea-wrap">
               <textarea id="jobText" maxlength="12000" placeholder="Paste the job description here…&#10;&#10;Include salary promises, responsibilities, application instructions, and recruiter messages (WhatsApp/Telegram) for the most accurate hybrid audit."></textarea>
@@ -318,6 +335,114 @@
           <span>JobShield is a decision-support research tool. Always verify employers directly.</span>
           <a href="#" id="aboutModel">View Model Card &amp; Metrics →</a>
         </div>
+      </div>
+
+      <!-- ==================== THREAT INTELLIGENCE VIEW ==================== -->
+      <div id="threatIntelView" class="content intel-view hidden">
+        <section class="intel-hero">
+          <div>
+            <div class="eyebrow">COMMUNITY DEFENSE NETWORK</div>
+            <h1>Signals shared. <em>Scams stopped.</em></h1>
+            <p>Search moderator-reviewed scam indicators (phones, Telegram handles, UPI IDs, domains) and explore scam trends reported by the community.</p>
+          </div>
+          <div class="intel-live"><span class="live-dot"></span> MODERATED REPORTS</div>
+        </section>
+
+        <div class="intel-stats">
+          <article><span>APPROVED REPORTS · 180 DAYS</span><b id="intelVerifiedCount">—</b><small>Reviewed by a moderator</small></article>
+          <article><span>APPROVED REPORTS · 30 DAYS</span><b id="intelRecentCount">—</b><small>Reviewed by a moderator</small></article>
+          <article id="intelPendingStat" class="hidden"><span>REPORTS AWAITING REVIEW</span><b id="intelReviewCount">—</b><small>Visible to moderators only</small></article>
+        </div>
+
+        <div class="intel-grid">
+          <section class="intel-card">
+            <div class="intel-card-head">
+              <div><div class="eyebrow">THREAT LOOKUP</div><h2>Search an indicator</h2></div>
+              <span class="intel-icon-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
+            </div>
+            <p>Search a phone number, Telegram handle, UPI ID, domain, or crypto address. Only reviewed entries appear.</p>
+            <form id="intelSearchForm" class="intel-search-form">
+              <label>Indicator type
+                <select id="intelSearchType">
+                  <option value="phone">Phone number</option>
+                  <option value="telegram">Telegram handle</option>
+                  <option value="upi">UPI ID</option>
+                  <option value="domain">Domain</option>
+                  <option value="crypto">Crypto address</option>
+                </select>
+              </label>
+              <label>Value
+                <input id="intelSearchValue" maxlength="256" placeholder="e.g. @recruiter_help" required>
+              </label>
+              <button class="primary" type="submit">Search database →</button>
+            </form>
+            <div id="intelSearchResults" class="intel-results" aria-live="polite">
+              <div class="intel-empty"><b>Search the reviewed registry</b><span>Exact matches show their category and review date.</span></div>
+            </div>
+          </section>
+
+          <section class="intel-card">
+            <div class="intel-card-head">
+              <div><div class="eyebrow">HELP PROTECT JOB SEEKERS</div><h2>Submit a scam indicator</h2></div>
+              <span class="intel-icon-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </div>
+            <p>Reports stay private while pending. Approved indicators and evidence links become searchable after moderator review.</p>
+            <form id="intelSubmitForm" class="intel-submit-form">
+              <div class="intel-form-row">
+                <label>Indicator type
+                  <select id="intelSubmitType">
+                    <option value="phone">Phone number</option>
+                    <option value="telegram">Telegram handle</option>
+                    <option value="upi">UPI ID</option>
+                    <option value="domain">Domain</option>
+                    <option value="crypto">Crypto address</option>
+                  </select>
+                </label>
+                <label>Scam category
+                  <select id="intelCategory">
+                    <option value="youtube-task">Video liking / engagement task</option>
+                    <option value="deposit-data-entry">Data entry deposit</option>
+                    <option value="reshipping">Package reshipping</option>
+                    <option value="fake-check">Fake check / equipment purchase</option>
+                    <option value="identity-harvesting">Early identity or banking data request</option>
+                    <option value="crypto-task">Crypto / payment task</option>
+                    <option value="other">Other employment fraud</option>
+                  </select>
+                </label>
+              </div>
+              <label>Indicator<input id="intelSubmitValue" maxlength="256" placeholder="Phone, @handle, UPI, domain, or address" required></label>
+              <label>Evidence link <span class="field-optional">OPTIONAL · HTTPS ONLY</span><input id="intelEvidence" type="url" maxlength="500" placeholder="https://source.example/report"></label>
+              <label>Why should this be reviewed? <span class="field-optional">NO PRIVATE APPLICANT DATA</span><textarea id="intelNotes" maxlength="500" rows="3" placeholder="Briefly describe the scam behavior or evidence source."></textarea></label>
+              <label class="intel-attest"><input id="intelAttest" type="checkbox" required><span>This report is accurate to the best of my knowledge and does not include private applicant information.</span></label>
+              <button class="primary" id="intelSubmitButton" type="submit">Send for moderator review →</button>
+              <div id="intelSubmitStatus" class="intel-form-status" aria-live="polite"></div>
+            </form>
+          </section>
+        </div>
+
+        <section class="intel-card intel-trends">
+          <div class="intel-card-head">
+            <div><div class="eyebrow">COMMUNITY SIGNALS · LAST 30 DAYS</div><h2>Scam patterns being reported</h2></div>
+            <span id="intelTrendWindow" class="intel-window">Rolling 30 days</span>
+          </div>
+          <p>Counts include approved reports only. This reflects community activity rather than total scam prevalence.</p>
+          <div id="intelTrendChart" class="intel-chart"><div class="intel-empty"><span>Loading approved community reports…</span></div></div>
+        </section>
+
+        <section id="intelAdminPanel" class="intel-card intel-admin hidden">
+          <div class="intel-card-head">
+            <div><div class="eyebrow">MODERATOR WORKSPACE</div><h2>Review pending submissions</h2></div>
+            <button class="intel-outline-button" id="intelRefreshQueue" type="button">Refresh queue</button>
+          </div>
+          <div id="intelReviewQueue" class="intel-review-queue"><div class="intel-empty"><span>Open the review queue to load pending reports.</span></div></div>
+        </section>
+
+        <div id="intelUnavailable" class="intel-unavailable hidden" role="status"></div>
+        <div class="intel-disclaimer">Indicators are community reports, not legal findings. A match can be mistaken or outdated. Never confront or publicly accuse anyone based solely on a database entry.</div>
       </div>
     </main>
   </div>

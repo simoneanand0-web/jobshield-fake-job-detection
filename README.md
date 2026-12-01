@@ -22,6 +22,8 @@ Fraudulent job ads can be used to request fees, collect sensitive information, o
 - **Deep Learning Benchmark:** Full comparative study evaluating Classical ML (Naive Bayes, Logistic Regression, SVM) vs. BiLSTM vs. Fine-Tuned Transformer (DeBERTa-v3) vs. Foundation LLMs across F1-score, PR-AUC, latency, and operational cost.
 - **Interactive Metrics & Calibration:** Held-out confusion matrices, 5-fold stratified cross-validation stability intervals, and customizable decision threshold trade-offs.
 - **Secure Authentication & Zero-Storage Privacy:** Managed Clerk authentication with client-side summaries; raw listing text is analyzed in memory and never stored in a database.
+- **Multi-vector identity checks:** RDAP domain age, recruiter-email MX/SPF/DMARC, and optional public registry and careers/ATS search.
+- **Community threat intelligence:** Members can submit phone numbers, Telegram handles, UPI IDs, domains, and crypto addresses for moderator review. Public exact-match search and rolling 30-day scam-pattern counts include moderator-approved reports only.
 
 ## How it works
 
@@ -174,6 +176,10 @@ Copy-Item .env.example .env.local
 
 Put your own Clerk keys in `.env.local`. Keep the secret key private and never commit `.env.local`.
 
+To enable the community registry, create an Upstash Redis database and configure `KV_REST_API_URL`/`KV_REST_API_TOKEN` or the Vercel integration variables `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`. Set `THREAT_INTEL_ADMIN_EMAILS` to a comma-separated list of Clerk account email addresses allowed to review submissions. Redeploy after changing Vercel environment variables. Without these storage variables, the registry reports that it is unavailable and does not accept reports.
+
+Submissions are limited to five per signed-in member per day and are retained for up to 180 days. Pending reports are visible only to configured moderators. An approved report becomes searchable; the trend dashboard counts moderator-approved reports from the last 30 days. Approval is a community moderation decision, not a legal finding or a guarantee that the report is correct. Search misses do not establish that an indicator is safe. Do not submit private applicant data.
+
 ~~~dotenv
 CLERK_SECRET_KEY=sk_test_replace_with_your_clerk_secret_key
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_replace_with_your_clerk_publishable_key
@@ -227,3 +233,11 @@ Training writes the deployable JavaScript weights and evaluation metadata to `ap
 - **Author:** [simoneanand0-web](https://github.com/simoneanand0-web)
 - **Dataset:** EMSCAD, distributed via Kaggle under the CC0 label shown on its dataset page; original research citation linked above.
 - **Code license:** No code license file is included. Ask the repository owner before reusing or redistributing this project code.
+
+## Domain, recruiter email, registry, and careers checks
+
+JobShield checks domains found in listing text and the supplied listing URL. RDAP registration dates under 30 days are marked critical. For recruiter email domains it also checks DNS MX, SPF, and DMARC records; a missing record is a warning signal, not proof of fraud. These results appear in a separate identity section so they remain distinct from the historical text classifier score.
+
+Company name, job title, and country are optional inputs for public search. Set `SERPAPI_KEY` as a server-side Vercel environment variable to search official registry sources (MCA in India, SEC EDGAR in the US, Companies House in the UK) and careers/ATS pages (including Workday, Greenhouse, and Lever). Results are links for a human to review, not proof of company registration or a genuine opening. Without the key, domain-age and email-DNS checks still run; search sections report that they are unavailable.
+
+The company name and job title are sent to SerpAPI only when configured. Listing text is not sent to SerpAPI or stored by the app. RDAP and DNS lookups necessarily send the checked domain names to those public services. The API does not fetch arbitrary domains from listing text.
