@@ -176,7 +176,7 @@ Copy-Item .env.example .env.local
 
 Put your own Clerk keys in `.env.local`. Keep the secret key private and never commit `.env.local`.
 
-To enable the community registry, create an Upstash Redis database (or a Vercel KV compatible REST database) and configure `KV_REST_API_URL` and `KV_REST_API_TOKEN` in `.env.local` and the Vercel project settings. Set `THREAT_INTEL_ADMIN_EMAILS` to a comma-separated list of Clerk account email addresses allowed to review submissions. Redeploy after changing Vercel environment variables. Without these storage variables, the registry reports that it is unavailable and does not accept reports.
+To enable the community registry, create an Upstash Redis database and configure `KV_REST_API_URL`/`KV_REST_API_TOKEN` or the Vercel integration variables `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`. Set `THREAT_INTEL_ADMIN_EMAILS` to a comma-separated list of Clerk account email addresses allowed to review submissions. Redeploy after changing Vercel environment variables. Without these storage variables, the registry reports that it is unavailable and does not accept reports.
 
 Submissions are limited to five per signed-in member per day and are retained for up to 180 days. Pending reports are visible only to configured moderators. An approved report becomes searchable; the trend dashboard counts moderator-approved reports from the last 30 days. Approval is a community moderation decision, not a legal finding or a guarantee that the report is correct. Search misses do not establish that an indicator is safe. Do not submit private applicant data.
 

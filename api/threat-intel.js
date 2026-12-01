@@ -21,13 +21,17 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const redisKey = (...parts) => `jobshield:intel:${parts.join(':')}`;
 
 function redisConfigured() {
-  return Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN);
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return Boolean(url && token);
 }
 
 async function redis(...command) {
-  const response = await fetch(process.env.KV_REST_API_URL, {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const response = await fetch(url, {
     method:'POST',
-    headers:{authorization:`Bearer ${process.env.KV_REST_API_TOKEN}`, 'content-type':'application/json'},
+    headers:{authorization:`Bearer ${token}`, 'content-type':'application/json'},
     body:JSON.stringify(command), signal:AbortSignal.timeout(5000)
   });
   if (!response.ok) throw new Error('Threat intelligence storage is unavailable.');
