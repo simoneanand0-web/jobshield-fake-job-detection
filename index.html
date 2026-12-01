@@ -4,7 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0f172a">
-  <title>JobShield — AI Job Scam Detector</title>
+  <meta name="description" content="JobShield helps job seekers spot fake job offers, Telegram part-time task scams, and advance-fee frauds in seconds with highlighted red flags and clear next steps.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JobShield — Is This Job Offer a Scam?">
+  <meta property="og:description" content="Paste any WhatsApp, Telegram, or job portal listing to spot advance-fee traps, fake tasks, and ID harvesting before you pay.">
+  <meta property="og:image" content="/og-image.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>JobShield — Spot Fake Job Offers &amp; Recruitment Scams</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -12,7 +18,29 @@
 </head>
 <body>
 
-  <!-- ==================== LOGIN SCREEN ==================== -->
+  <!-- ==================== LANDING PAGE ==================== -->
+  <div id="landingPage" class="landing-page">
+    <div class="utility-bar">
+      <div class="utility-inner">
+        <a href="#emergency-help" class="utility-alert">
+          <span class="live-dot"></span>
+          <span data-i18n="emergencyStrip">Already paid a recruiter? Call <strong>1930</strong> or report at <strong>cybercrime.gov.in</strong> →</span>
+        </a>
+        <div class="utility-controls">
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+            <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+          </div>
+          <button type="button" class="share-scam-btn" id="shareLandingBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span data-i18n="shareBtn">Share "Is this a scam?"</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  <!-- ==================== LOGIN / HERO SCREEN ==================== -->
   <section id="login" class="login">
     <div class="login-card">
       <div class="brand">
@@ -23,12 +51,12 @@
           </svg>
         </div>
         <span>jobshield</span>
-        <span class="brand-tag">HYBRID AI</span>
+        <span class="brand-tag">FREE SCAM CHECKER</span>
       </div>
 
-      <div class="eyebrow">AI-POWERED RECRUITMENT SECURITY</div>
-      <h1>Spot fake jobs.<br><em>Protect your next move.</em></h1>
-      <p class="muted">Screen suspicious job listings in seconds using calibrated machine learning, token-level XAI heatmaps, and Tier-2 cognitive scam analysis.</p>
+      <div class="eyebrow" data-i18n="heroEyebrow">FREE JOB SCAM CHECKER</div>
+      <h1 data-i18n="heroTitle">Spot fake job offers.<br><em>Protect your money &amp; ID.</em></h1>
+      <p class="muted" data-i18n="heroDesc">Paste any WhatsApp, Telegram, or job portal message to see highlighted red flags and clear next steps in seconds.</p>
 
       <div class="auth-panel">
         <div id="clerk-auth"><div class="auth-loading">Loading secure sign-in…</div></div>
@@ -37,94 +65,321 @@
 
       <div class="login-demo-row">
         <button type="button" class="demo-preview-btn" id="openLoginPreview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Preview live XAI &amp; Tier-2 scan demo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span data-i18n="demoBtn">See a real scam example &amp; red flags</span>
         </button>
       </div>
 
-      <div class="login-foot">Zero job descriptions are stored on our servers. Verified by Clerk.</div>
+      <div class="login-foot" data-i18n="privacyShort">Your pasted job text is never saved to our database. <a href="#privacy-policy" id="openPrivacyFromHero">Read exact privacy policy</a>.</div>
     </div>
 
     <div class="login-aside">
       <div class="aside-grid-bg" aria-hidden="true"></div>
       <div class="aside-top">
-        <span class="aside-pill"><span class="live-dot"></span> HYBRID ENGINE · v3.2</span>
-        <span>SVM + XAI + LLM</span>
+        <span class="aside-pill"><span class="live-dot"></span> REAL SCAM EXAMPLE</span>
+        <button type="button" class="aside-model-link" id="heroModelCardBtn">View Model Card →</button>
       </div>
 
       <!-- Realistic Live Threat Preview Card -->
-      <div class="threat-preview" aria-hidden="true">
-        <div class="scan-beam"></div>
+      <div class="threat-preview">
+        <div class="scan-beam" aria-hidden="true"></div>
         <div class="tp-header">
           <div class="tp-title-wrap">
-            <span class="tp-label">LIVE THREAT PREVIEW</span>
-            <strong class="tp-job-title">Remote Assistant · $4,500 / week</strong>
+            <span class="tp-label">EXAMPLE WHATSAPP / TELEGRAM SCAM</span>
+            <strong class="tp-job-title">YouTube Liking &amp; Data Entry · ₹5,000 / day</strong>
           </div>
           <div class="tp-score-pill">
-            <strong>92</strong>
+            <strong>94</strong>
             <span>HIGH RISK</span>
           </div>
         </div>
 
         <div class="tp-heatmap">
-          “Urgent hiring! Earn <mark class="tp-mark high">$4,500/wk</mark> from home with <mark class="tp-mark mid">no interview</mark>. Contact HR on <mark class="tp-mark high">Telegram</mark> and pay a small <mark class="tp-mark high">refundable fee</mark> for training kit…”
+          “Part-time work from home! Earn <mark class="tp-mark high">₹5,000/day liking YouTube videos</mark> with <mark class="tp-mark mid">no interview</mark>. Message HR on <mark class="tp-mark high">Telegram</mark> and pay <mark class="tp-mark high">₹1,500 refundable registration fee</mark> via UPI…”
         </div>
 
         <div class="tp-tactics">
-          <span class="tp-chip danger">⚡ Off-Platform Deflection</span>
-          <span class="tp-chip warn">💰 Advance-Fee Trap</span>
-          <span class="tp-chip info">⏳ Artificial Urgency</span>
+          <span class="tp-chip danger">Telegram / WhatsApp Deflection</span>
+          <span class="tp-chip warn">Refundable Fee Trap</span>
+          <span class="tp-chip info">Unrealistic Daily Pay</span>
         </div>
 
         <div class="tp-weights">
           <div class="tp-weight-row">
-            <span>fee</span>
-            <div class="tp-bar"><i style="width:88%"></i></div>
-            <b>+0.24</b>
+            <span>refundable fee</span>
+            <div class="tp-bar"><i style="width:92%"></i></div>
+            <b>High risk</b>
           </div>
           <div class="tp-weight-row">
             <span>telegram</span>
-            <div class="tp-bar"><i style="width:80%"></i></div>
-            <b>+0.21</b>
+            <div class="tp-bar"><i style="width:82%"></i></div>
+            <b>High risk</b>
           </div>
           <div class="tp-weight-row">
-            <span>earn</span>
-            <div class="tp-bar"><i style="width:74%"></i></div>
-            <b>+0.19</b>
+            <span>₹5,000/day</span>
+            <div class="tp-bar"><i style="width:76%"></i></div>
+            <b>Unrealistic</b>
           </div>
         </div>
+        <p class="tp-disclaimer">Decision-support tool, not a legal verdict.</p>
       </div>
 
       <div class="aside-copy">
-        <h2>Explainable verdicts,<br>not black-box guesses.</h2>
+        <h2 data-i18n="asideTitle">Clear red flags,<br>not confusing guesses.</h2>
         <div class="aside-capabilities">
           <div class="cap-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <div><b>SHAP-Style Word Heatmap</b><span>See exact scam words driving the risk score</span></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <div><b>Highlighted warning words</b><span>See the exact phrases that signal a fee trap or fake recruiter</span></div>
           </div>
           <div class="cap-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <div><b>Tier-2 Cognitive Audit</b><span>Catches modern Telegram, crypto &amp; UPI scams</span></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <div><b>Catches modern Indian scams</b><span>Detects Telegram tasks, UPI deposits, Aadhaar requests &amp; crypto traps</span></div>
           </div>
         </div>
       </div>
 
       <div class="aside-stats">
-        <div class="stat-tile">
+        <div class="stat-tile" title="Trained &amp; cleaned from 17,880+ real and fake listings in the EMSCAD research dataset">
           <strong>17,880+</strong>
-          <span>EMSCAD Corpus</span>
+          <span>Training listings</span>
+        </div>
+        <div class="stat-tile" title="Technical benchmark: Calibrated Linear SVM 85.2% PR-AUC, 84.8% precision, 74.6% recall on held-out EMSCAD test split (evaluated Nov 2026)">
+          <strong>~75 / 100</strong>
+          <span>Scams caught (Tier-1)</span>
         </div>
         <div class="stat-tile">
-          <strong>92.6%</strong>
-          <span>Hybrid PR-AUC</span>
-        </div>
-        <div class="stat-tile">
-          <strong>&lt; 2 sec</strong>
-          <span>Full Audit</span>
+          <strong>6 patterns</strong>
+          <span>Indian scam checks</span>
         </div>
       </div>
     </div>
   </section>
+
+  <main class="landing-sections">
+    <!-- 1. How It Works (3 Plain Steps) -->
+    <section class="land-block" id="how-it-works">
+      <div class="land-head">
+        <div class="eyebrow" data-i18n="howEyebrow">SIMPLE 3-STEP CHECK</div>
+        <h2 data-i18n="howTitle">How JobShield works</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3 data-i18n="step1Title">Paste the message or link</h3>
+          <p data-i18n="step1Desc">Copy any suspicious WhatsApp forward, Telegram DM, email, or job portal post.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3 data-i18n="step2Title">See highlighted red flags</h3>
+          <p data-i18n="step2Desc">We highlight risky phrases like “refundable fee”, “no interview”, or Telegram deflection in plain English.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3 data-i18n="step3Title">Get clear next steps</h3>
+          <p data-i18n="step3Desc">Know whether to verify the company domain, walk away, or report a payment to 1930.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. Before / After Demo -->
+    <section class="land-block" id="before-after">
+      <div class="land-head">
+        <div class="eyebrow">BEFORE &amp; AFTER</div>
+        <h2>What a real scam looks like under the hood</h2>
+      </div>
+      <div class="ba-grid">
+        <div class="ba-card before">
+          <div class="ba-label">WHAT YOU RECEIVE ON WHATSAPP / TELEGRAM</div>
+          <p class="ba-text">
+            “Hello! Part-time work from home: <mark class="ba-mark">Earn ₹5,000/day liking YouTube videos</mark>. <mark class="ba-mark">No experience or interview</mark> needed. Message our HR manager on <mark class="ba-mark">Telegram @hr_task88</mark> and <mark class="ba-mark">pay ₹1,500 refundable registration fee</mark> via UPI to activate your daily payout.”
+          </p>
+        </div>
+        <div class="ba-card after">
+          <div class="ba-label">PLAIN-ENGLISH JOBSHIELD EXPLANATION</div>
+          <ul class="ba-list">
+            <li><strong>Advance-fee trap:</strong> Real employers never ask for a “refundable registration fee” or security deposit.</li>
+            <li><strong>Off-platform deflection:</strong> Moving you to Telegram hides the recruiter’s identity and avoids platform moderation.</li>
+            <li><strong>Unrealistic payout:</strong> ₹5,000/day for liking videos is a classic prepaid task-scam bait.</li>
+          </ul>
+          <p class="ba-disclaimer">Decision-support tool, not a legal verdict.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Scam Types Section (6 Cards) -->
+    <section class="land-block" id="scam-types">
+      <div class="land-head">
+        <div class="eyebrow">COMMON INDIAN &amp; GLOBAL JOB SCAMS</div>
+        <h2>Recognize these 6 scam patterns</h2>
+        <p class="land-sub">Tap <strong>Try this example</strong> on any card to load and inspect it inside JobShield.</p>
+      </div>
+      <div class="scam-grid">
+        <article class="scam-card">
+          <div class="scam-badge danger">VIDEO LIKING</div>
+          <h3>YouTube / Instagram task scams</h3>
+          <p class="scam-quote">“Earn ₹5,000/day liking YouTube videos from home.”</p>
+          <ul class="scam-flags">
+            <li>Starts with small ₹150–₹300 payouts to build trust</li>
+            <li>Then demands “VIP task deposits” on Telegram</li>
+          </ul>
+          <button type="button" class="try-scam-btn" data-scam-key="youtube">Try this example →</button>
+        </article>
+
+        <article class="scam-card">
+          <div class="scam-badge danger">DEPOSIT TRAP</div>
+          <h3>Data entry &amp; form-filling deposits</h3>
+          <p class="scam-quote">“Pay ₹1,500 refundable registration fee for laptop/portal.”</p>
+          <ul class="scam-flags">
+            <li>Asks for registration, ID, or training fees upfront</li>
+            <li>Threatens legal notice if you miss impossible targets</li>
+          </ul>
+          <button type="button" class="try-scam-btn" data-scam-key="dataEntry">Try this example →</button>
+        </article>
+
+        <article class="scam-card">
+          <div class="scam-badge warn">RESHIPPING</div>
+          <h3>Package reshipping / mule jobs</h3>
+          <p class="scam-quote">“Receive parcels at home and forward them for $4,000/mo.”</p>
+          <ul class="scam-flags">
+            <li>Uses your home address to launder stolen goods</li>
+            <li>No real interview; asks for ID &amp; address proof fast</li>
+          </ul>
+          <button type="button" class="try-scam-btn" data-scam-key="reshipping">Try this example →</button>
+        </article>
+
+        <article class="scam-card">
+          <div class="scam-badge warn">FAKE CHEQUE</div>
+          <h3>Fake cheque / equipment purchase</h3>
+          <p class="scam-quote">“Deposit this cheque and buy your work laptop from our vendor.”</p>
+          <ul class="scam-flags">
+            <li>Cheque bounces days later after you paid the “vendor”</li>
+            <li>Urges immediate UPI or wire transfer</li>
+          </ul>
+          <button type="button" class="try-scam-btn" data-scam-key="fakeCheque">Try this example →</button>
+        </article>
+
+        <article class="scam-card">
+          <div class="scam-badge danger">ID HARVESTING</div>
+          <h3>Early Aadhaar or bank requests</h3>
+          <p class="scam-quote">“Send Aadhaar, PAN, and bank OTP for instant offer letter.”</p>
+          <ul class="scam-flags">
+            <li>Collects KYC documents before any real interview</li>
+            <li>Risk of identity theft and unauthorized loan/SIM fraud</li>
+          </ul>
+          <button type="button" class="try-scam-btn" data-scam-key="aadhaar">Try this example →</button>
+        </article>
+
+        <article class="scam-card">
+          <div class="scam-badge warn">CRYPTO TASKS</div>
+          <h3>Crypto / USDT merchant tasks</h3>
+          <p class="scam-quote">“Buy USDT and complete order-brushing tasks for 15% commission.”</p>
+          <ul class="scam-flags">
+            <li>Forces you to top up a fake wallet to unlock earnings</li>
+            <li>Withdrawals are permanently frozen</li>
+          </ul>
+          <button type="button" class="try-scam-btn" data-scam-key="crypto">Try this example →</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Already Paid? Emergency Banner -->
+    <section class="emergency-banner" id="emergency-help" aria-labelledby="emergencyTitle">
+      <div class="emergency-head">
+        <span class="emergency-pill">URGENT RECOVERY STEPS</span>
+        <h2 id="emergencyTitle" data-i18n="emergTitle">Already paid money or shared your Aadhaar/bank details?</h2>
+        <p data-i18n="emergSub">Act within the first few hours—fast reporting increases the chance of freezing the scammer’s account.</p>
+      </div>
+      <div class="emergency-steps">
+        <div class="em-step"><strong>1. Call 1930</strong><span>India’s National Cyber Crime Helpline (24×7) to log a financial fraud freeze.</span></div>
+        <div class="em-step"><strong>2. Report at cybercrime.gov.in</strong><span>File an official complaint under Financial Fraud / Job Fraud.</span></div>
+        <div class="em-step"><strong>3. Contact your bank / UPI app</strong><span>Raise a fraud dispute immediately with your UTR / transaction ID.</span></div>
+        <div class="em-step"><strong>4. Preserve all chats</strong><span>Screenshot Telegram/WhatsApp chats, phone numbers, UPI IDs, and receipts.</span></div>
+      </div>
+    </section>
+
+    <!-- 5. Trust, Privacy, Model Card & Technical Details -->
+    <section class="land-block" id="trust-and-model">
+      <div class="trust-grid">
+        <article class="trust-card" id="privacy-policy">
+          <div class="eyebrow">EXACT PRIVACY STATEMENT</div>
+          <h3>What is (and isn’t) sent to AI</h3>
+          <ul class="trust-list">
+            <li><strong>Never stored on our servers:</strong> Pasted job descriptions are processed in memory and discarded after scoring.</li>
+            <li><strong>What goes to the LLM:</strong> Only when “AI Deep Reasoning” is enabled, the pasted listing text is sent to analyze scam tactics—never your name, email, or browser history.</li>
+            <li><strong>Local-only history:</strong> Your recent checks stay strictly in your own browser’s local storage.</li>
+          </ul>
+        </article>
+
+        <article class="trust-card" id="model-card">
+          <div class="eyebrow">REAL MODEL CARD · EVALUATED NOV 21, 2026</div>
+          <h3>Honest accuracy &amp; known limits</h3>
+          <p><strong>Plain-English accuracy:</strong> In Tier-1 testing on held-out EMSCAD listings, our classifier caught <strong>~75 of every 100</strong> scam listings (74.6% recall) and <strong>85%</strong> of flagged posts were real scams (84.8% precision).</p>
+          <p class="muted-small"><strong>Known limitation:</strong> Historical datasets (2012–2014) miss newer Indian Telegram/UPI task scams, which is why Tier-2 pattern &amp; LLM checks run alongside it.</p>
+          <button type="button" class="primary" id="landingModelCardBtn">Open Full Model Card &amp; Confusion Matrix →</button>
+        </article>
+      </div>
+
+      <details class="tech-curious">
+        <summary>For the technically curious: Hybrid SVM, TF-IDF, XAI &amp; Tier-2 LLM architecture</summary>
+        <div class="tech-curious-body">
+          <p>JobShield combines a <strong>Calibrated Linear SVM</strong> (trained on 17,880+ cleaned EMSCAD listings with TF-IDF n-grams, 85.2% PR-AUC) with <strong>SHAP-style token attribution</strong> and a <strong>Tier-2 cognitive scam audit</strong>. Token weights highlight which exact words push the score toward scam vs. legitimate.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 6. FAQ -->
+    <section class="land-block" id="faq">
+      <div class="land-head">
+        <div class="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+        <h2>Quick answers</h2>
+      </div>
+      <div class="faq-grid">
+        <details class="faq-item" open>
+          <summary>Is JobShield free to use?</summary>
+          <p>Yes. JobShield is 100% free for job seekers to check suspicious job offers and recruiter messages.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is my pasted job text saved?</summary>
+          <p>No. Job listings are analyzed in memory and never stored in a server database. Recent check summaries stay only in your browser.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How accurate is it?</summary>
+          <p>Tier-1 catches ~75 of every 100 historical scam listings with 85% precision, and Tier-2 adds detection for modern Telegram, UPI, and crypto scams. Always treat the score as decision support, not a legal verdict.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What if it says my real job offer is a scam?</summary>
+          <p>False alarms can happen—for example, if a legitimate startup uses informal wording. Always cross-check by visiting the company’s official website and emailing their official careers domain.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. About / Who Built This -->
+    <section class="land-block about-team" id="about">
+      <div class="about-card">
+        <div class="about-avatar" aria-hidden="true">SA</div>
+        <div>
+          <div class="eyebrow">WHO BUILT THIS</div>
+          <h3>Built by Simone Anand &amp; the JobShield Team</h3>
+          <p>JobShield started as an explainable-AI research project to protect students and job seekers in India and worldwide from WhatsApp/Telegram task scams, fake deposits, and identity theft.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Footer -->
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <strong>jobshield</strong>
+        <span>Decision-support tool, not a legal verdict.</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" data-legal="privacy">Privacy Policy</button>
+        <button type="button" class="footer-link-btn" data-legal="terms">Terms of Use</button>
+        <a href="mailto:simoneanand0@gmail.com?subject=JobShield%20Contact">Contact</a>
+        <a href="mailto:simoneanand0@gmail.com?subject=JobShield%20Problem%20Report">Report a problem</a>
+      </div>
+    </footer>
+  </main>
+  </div><!-- /#landingPage -->
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <div id="app" class="shell hidden">
@@ -303,7 +558,7 @@
                 </div>
               </div>
               <div class="result-foot">
-                <span>CLASSIFIER</span>
+                <span>Decision-support tool, not a legal verdict.</span>
                 <b>Calibrated Linear SVM</b>
               </div>
             </div>
@@ -331,9 +586,9 @@
         <section id="analysisDeepDive" class="deep-dive hidden" aria-live="polite"></section>
 
         <div class="bottom-note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <span>JobShield is a decision-support research tool. Always verify employers directly.</span>
-          <a href="#" id="aboutModel">View Model Card &amp; Metrics →</a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Decision-support tool, not a legal verdict. Always verify employers directly.</span>
+          <button type="button" class="link-btn" id="aboutModel">View Model Card &amp; Metrics →</button>
         </div>
       </div>
 
@@ -525,6 +780,19 @@
           <button type="button" class="primary" id="previewCloseCta">Got it, sign in to try →</button>
         </div>
       </div>
+    </section>
+  </div>
+
+  <div id="legalDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <section class="modal-card">
+      <header class="modal-header">
+        <div>
+          <div class="eyebrow">JOBSHIELD TRANSPARENCY</div>
+          <h2 id="legalTitle">Privacy Policy &amp; Terms</h2>
+        </div>
+        <button id="closeLegalDialog" class="icon-button" aria-label="Close legal dialog" type="button">×</button>
+      </header>
+      <div id="legalBody" class="legal-body"></div>
     </section>
   </div>
 

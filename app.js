@@ -1,3 +1,4 @@
+const landingPage = document.querySelector('#landingPage');
 const login = document.querySelector('#login');
 const app = document.querySelector('#app');
 const text = document.querySelector('#jobText');
@@ -10,6 +11,7 @@ const loginPreviewDialog = document.querySelector('#loginPreviewDialog');
 
 let clerk;
 let currentUserId = null;
+let localDemoMode = false;
 let userButtonMounted = false;
 let mobileUserButtonMounted = false;
 let signInMounted = false;
@@ -58,6 +60,7 @@ function updateAuthView(user) {
   if (!user) {
     if (clerk) mountSignIn();
     app.classList.add('hidden');
+    landingPage?.classList.remove('hidden');
     login.classList.remove('hidden');
     return;
   }
@@ -66,6 +69,7 @@ function updateAuthView(user) {
     clerk.unmountSignIn(authMount);
     signInMounted = false;
   }
+  landingPage?.classList.add('hidden');
   login.classList.add('hidden');
   app.classList.remove('hidden');
 
@@ -90,11 +94,29 @@ function updateAuthView(user) {
   }
 }
 
+function enterLocalDemo() {
+  localDemoMode = true;
+  currentUserId = 'local-demo';
+  landingPage?.classList.add('hidden');
+  login.classList.add('hidden');
+  app.classList.remove('hidden');
+  document.querySelector('#profileName').textContent = 'Local Demo Mode';
+  document.querySelector('#profileEmail').textContent = 'Offline ML + Rule Audit';
+  document.querySelector('#profileAvatar').textContent = 'D';
+}
+
 async function initializeAuth() {
   try {
     const response = await fetch('/api/auth-config', { cache: 'no-store' });
     const config = await response.json();
     if (!response.ok || !config.configured || !config.publishableKey) {
+      const isLocal = config.localDemo || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (isLocal) {
+        authMount.innerHTML = `<button type="button" class="primary analyze" id="enterLocalDemoBtn"><span>Open Local Demo Workspace</span><span class="arrow">→</span></button>`;
+        document.querySelector('#enterLocalDemoBtn')?.addEventListener('click', enterLocalDemo);
+        setAuthStatus('Running in local mode without Clerk keys. Click above to test the full analyzer.', '');
+        return;
+      }
       setAuthStatus('Account registration is not connected yet. Add Clerk keys in Vercel to enable sign-in.', 'error');
       return;
     }
@@ -295,6 +317,7 @@ document.querySelector('#newCheck').onclick = () => {
 };
 
 async function getSessionToken() {
+  if (localDemoMode) return 'local-demo-token';
   if (!clerk?.session) throw new Error('Please sign in again to continue.');
   return clerk.session.getToken();
 }
@@ -335,7 +358,7 @@ document.querySelector('#jobUrl').addEventListener('keydown', event => {
 document.querySelector('#analyzeBtn').onclick = async () => {
   const content = text.value.trim();
   if (content.length < 35) { notify('Paste a few sentences from the listing to get started.'); text.focus(); return; }
-  if (!clerk?.session) { notify('Please sign in again to analyze this listing.'); return; }
+  if (!localDemoMode && !clerk?.session) { notify('Please sign in again to analyze this listing.'); return; }
   const button = document.querySelector('#analyzeBtn');
   const deepScan = document.querySelector('#deepScanCheckbox')?.checked ?? true;
   button.disabled = true;
@@ -1000,6 +1023,7 @@ document.addEventListener('keydown', event => {
     historyDialog.classList.add('hidden');
     document.querySelector('#modelInfoDialog').classList.add('hidden');
     loginPreviewDialog?.classList.add('hidden');
+    document.querySelector('#legalDialog')?.classList.add('hidden');
   }
 });
 
@@ -1115,5 +1139,162 @@ fetch('/api/analyze', { method: 'GET', cache: 'no-store' })
     if (modelLabel) modelLabel.textContent = info.selectedModel || 'Calibrated Linear SVM';
   })
   .catch(() => {});
+
+// ==================== LANDING PAGE INTERACTIONS (MODEL CARD, SCAM EXAMPLES, I18N, SHARE, LEGAL) ====================
+const SCAM_EXAMPLES = {
+  youtube: 'Part-time work from home! Earn ₹5,000/day liking YouTube videos and subscribing to channels. No experience or interview required. Message our HR manager on Telegram @hr_task88 immediately and pay ₹1,500 refundable registration fee via UPI to activate your daily payout.',
+  dataEntry: 'Urgent Data Entry Operator Vacancy — Work from home and earn ₹35,000/month typing PDF forms. Direct joining without interview! Pay a ₹1,500 refundable security deposit for portal login and training kit before starting.',
+  reshipping: 'Remote Logistics Coordinator — $4,200/month. Receive packages at your home address, inspect labels, and forward shipments via courier. No interview required. Send photo ID and home address immediately.',
+  fakeCheque: 'Remote Executive Assistant — $3,500/month. You are hired immediately! Deposit the cheque we email you and transfer ₹25,000 via UPI to our approved vendor for your work laptop and software setup.',
+  aadhaar: 'Congratulations! You are shortlisted for Senior Back-Office Executive (₹42,000/mo). To release your offer letter today, send your Aadhaar card, PAN card, bank account number, and OTP on WhatsApp immediately.',
+  crypto: 'Part-time Crypto Merchant Task — Earn 15% daily commission completing USDT order-brushing tasks from your phone. Contact on Telegram @usdt_desk and deposit ₹2,000 into your merchant wallet to unlock withdrawals.'
+};
+
+const I18N_STRINGS = {
+  en: {
+    emergencyStrip: 'Already paid a recruiter? Call <strong>1930</strong> or report at <strong>cybercrime.gov.in</strong> →',
+    shareBtn: 'Share "Is this a scam?"',
+    heroEyebrow: 'FREE JOB SCAM CHECKER',
+    heroTitle: 'Spot fake job offers.<br><em>Protect your money &amp; ID.</em>',
+    heroDesc: 'Paste any WhatsApp, Telegram, or job portal message to see highlighted red flags and clear next steps in seconds.',
+    demoBtn: 'See a real scam example &amp; red flags',
+    howEyebrow: 'SIMPLE 3-STEP CHECK',
+    howTitle: 'How JobShield works',
+    step1Title: 'Paste the message or link',
+    step1Desc: 'Copy any suspicious WhatsApp forward, Telegram DM, email, or job portal post.',
+    step2Title: 'See highlighted red flags',
+    step2Desc: 'We highlight risky phrases like “refundable fee”, “no interview”, or Telegram deflection in plain English.',
+    step3Title: 'Get clear next steps',
+    step3Desc: 'Know whether to verify the company domain, walk away, or report a payment to 1930.',
+    emergTitle: 'Already paid money or shared your Aadhaar/bank details?',
+    emergSub: 'Act within the first few hours—fast reporting increases the chance of freezing the scammer’s account.'
+  },
+  hinglish: {
+    emergencyStrip: 'Paise bhej diye hain? Turant <strong>1930</strong> call karein ya <strong>cybercrime.gov.in</strong> par report karein →',
+    shareBtn: 'Share karein "Kya ye scam hai?"',
+    heroEyebrow: 'FREE JOB SCAM CHECKER',
+    heroTitle: 'Fake job offers pakdein.<br><em>Apne paise aur ID bachayein.</em>',
+    heroDesc: 'Koi bhi WhatsApp, Telegram ya job portal message paste karein aur seconds mein red flags aur agle steps dekhein.',
+    demoBtn: 'Asli scam example aur red flags dekhein',
+    howEyebrow: '3 AASAN STEPS',
+    howTitle: 'JobShield kaise kaam karta hai',
+    step1Title: 'Message ya link paste karein',
+    step1Desc: 'Kisi bhi suspicious WhatsApp forward, Telegram DM ya job post ko copy-paste karein.',
+    step2Title: 'Highlighted red flags dekhein',
+    step2Desc: '“Refundable fee”, “no interview”, ya Telegram par bulane jaise risky words saaf dikhte hain.',
+    step3Title: 'Sahi agla step paayein',
+    step3Desc: 'Samjhein ki company verify karni hai, ignore karna hai, ya 1930 par report karna hai.',
+    emergTitle: 'Kya aapne pehle hi paise ya Aadhaar/bank details de diye hain?',
+    emergSub: 'Pehle kuch ghanton mein action lein—jaldi report karne se scammer ka account freeze hone ka chance badhta hai.'
+  },
+  hi: {
+    emergencyStrip: 'क्या आपने पैसे भेज दिए हैं? तुरंत <strong>1930</strong> पर कॉल करें या <strong>cybercrime.gov.in</strong> पर रिपोर्ट करें →',
+    shareBtn: '"क्या यह नौकरी असली है?" शेयर करें',
+    heroEyebrow: 'मुफ़्त नौकरी स्कैम जाँच',
+    heroTitle: 'नकली नौकरी के ऑफर पहचानें।<br><em>अपने पैसे और पहचान बचाएँ।</em>',
+    heroDesc: 'किसी भी WhatsApp, Telegram या जॉब पोर्टल संदेश को पेस्ट करें और कुछ ही सेकंड में खतरे के संकेत देखें।',
+    demoBtn: 'असली स्कैम उदाहरण और संकेत देखें',
+    howEyebrow: '3 आसान चरण',
+    howTitle: 'JobShield कैसे काम करता है',
+    step1Title: 'संदेश या लिंक पेस्ट करें',
+    step1Desc: 'कोई भी संदिग्ध WhatsApp फॉरवर्ड, Telegram मैसेज या जॉब पोस्ट यहाँ डालें।',
+    step2Title: 'खतरे के शब्द देखें',
+    step2Desc: '“रिफंडेबल फीस”, “बिना इंटरव्यू”, या Telegram पर बुलाने जैसे जोखिम भरे शब्द साफ़ दिखते हैं।',
+    step3Title: 'आगे के सही कदम जानें',
+    step3Desc: 'जानें कि कंपनी की वेबसाइट जांचनी है, ऑफर छोड़ना है, या 1930 पर शिकायत करनी है।',
+    emergTitle: 'क्या आप पहले ही पैसे या आधार/बैंक जानकारी दे चुके हैं?',
+    emergSub: 'शुरुआती कुछ घंटों में कार्रवाई करें—तेज़ रिपोर्टिंग से स्कैमर का खाता फ्रीज़ होने की संभावना बढ़ती है।'
+  }
+};
+
+function applyLandingLanguage(lang) {
+  const dict = I18N_STRINGS[lang] || I18N_STRINGS.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.innerHTML = dict[key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyLandingLanguage(btn.dataset.lang || 'en'));
+});
+
+function openModelCardModal() {
+  document.querySelector('#aboutModel')?.click();
+}
+document.querySelector('#heroModelCardBtn')?.addEventListener('click', openModelCardModal);
+document.querySelector('#landingModelCardBtn')?.addEventListener('click', openModelCardModal);
+
+document.querySelectorAll('.try-scam-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.scamKey;
+    const sample = SCAM_EXAMPLES[key];
+    if (!sample) return;
+    const localBtn = document.querySelector('#enterLocalDemoBtn');
+    if (clerk?.user || localDemoMode) {
+      text.value = sample;
+      text.dispatchEvent(new Event('input'));
+      document.querySelector('#analyzeBtn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      notify('Loaded scam example! Click "Analyze listing" to inspect.');
+    } else if (localBtn) {
+      enterLocalDemo();
+      text.value = sample;
+      text.dispatchEvent(new Event('input'));
+      notify('Opened Local Demo with scam example. Click "Analyze listing"!');
+    } else {
+      loginPreviewDialog?.classList.remove('hidden');
+      notify('Previewing sample audit — sign in to analyze custom listings.');
+    }
+  });
+});
+
+document.querySelector('#shareLandingBtn')?.addEventListener('click', async () => {
+  const shareData = {
+    title: 'Is this job offer a scam? — JobShield',
+    text: 'Before paying any registration fee or sharing Aadhaar/UPI for a job, check the message on JobShield:',
+    url: location.href
+  };
+  if (navigator.share) {
+    try { await navigator.share(shareData); return; } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+    notify('Share link copied! Paste it into WhatsApp or Telegram.');
+  } catch {
+    notify('Copy the page URL to share with friends and family.');
+  }
+});
+
+const LEGAL_CONTENT = {
+  privacy: `<h3>Privacy Policy</h3><p><strong>1. Zero storage of job listings:</strong> Pasted job descriptions are analyzed in memory and discarded immediately after returning your score.</p><p><strong>2. What is sent to AI:</strong> Only when "AI Deep Reasoning" is enabled, the pasted listing text is sent for scam-tactic analysis—never your name, email, or browser history.</p><p><strong>3. Local browser history:</strong> Recent check summaries are stored only in your browser's <code>localStorage</code> and can be cleared anytime.</p>`,
+  terms: `<h3>Terms of Use</h3><p><strong>Decision-support only:</strong> JobShield is an educational and research decision-support tool, not a legal verdict or background-check guarantee. Always verify employers on their official careers page and never pay upfront fees.</p>`
+};
+
+function openLegalModal(kind) {
+  const dialog = document.querySelector('#legalDialog');
+  const body = document.querySelector('#legalBody');
+  const title = document.querySelector('#legalTitle');
+  if (!dialog || !body) return;
+  title.textContent = kind === 'terms' ? 'Terms of Use' : 'Privacy Policy';
+  body.innerHTML = LEGAL_CONTENT[kind] || LEGAL_CONTENT.privacy;
+  dialog.classList.remove('hidden');
+}
+
+document.querySelectorAll('.footer-link-btn').forEach(btn => {
+  btn.addEventListener('click', () => openLegalModal(btn.dataset.legal));
+});
+document.querySelector('#openPrivacyFromHero')?.addEventListener('click', event => {
+  event.preventDefault();
+  openLegalModal('privacy');
+});
+document.querySelector('#closeLegalDialog')?.addEventListener('click', () => {
+  document.querySelector('#legalDialog')?.classList.add('hidden');
+});
+document.querySelector('#legalDialog')?.addEventListener('click', event => {
+  if (event.target.id === 'legalDialog') event.currentTarget.classList.add('hidden');
+});
 
 initializeAuth();

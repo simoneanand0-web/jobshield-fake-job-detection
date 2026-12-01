@@ -2197,3 +2197,406 @@ button { cursor: pointer; }
   .identity-fields, .intel-stats, .intel-search-form, .intel-form-row { grid-template-columns: 1fr; }
   .intel-bar-row { grid-template-columns: 1fr 1fr 30px; gap: 8px; }
 }
+
+
+/* ==========================================================================
+   Landing Page Trust, User Journey, Mobile-First & Accessibility Additions
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.utility-bar {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 10px 20px;
+  font-size: 13px;
+}
+
+.utility-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.utility-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fde68a;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.utility-alert:hover { text-decoration: underline; }
+
+.utility-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lang-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.share-scam-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(99, 102, 241, 0.22);
+  color: #e0e7ff;
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.share-scam-btn svg { width: 14px; height: 14px; }
+
+.aside-model-link {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tp-disclaimer,
+.ba-disclaimer {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 8px;
+}
+
+.ba-disclaimer {
+  color: var(--ink-2);
+  border-top-color: var(--line);
+}
+
+.landing-sections {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.land-head { margin-bottom: 24px; }
+.land-head h2 {
+  margin: 6px 0 8px;
+  font: 800 28px/1.2 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.land-sub { margin: 0; color: var(--ink-2); }
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.step-card,
+.scam-card,
+.trust-card,
+.ba-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.step-num {
+  display: inline-block;
+  font: 700 12px var(--mono);
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.step-card h3,
+.scam-card h3,
+.trust-card h3 {
+  margin: 0 0 8px;
+  font: 700 17px/1.3 var(--display);
+  color: var(--ink);
+}
+
+.step-card p { margin: 0; color: var(--ink-2); }
+
+.ba-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ba-label {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.ba-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.ba-mark {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.ba-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.scam-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.scam-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scam-badge {
+  align-self: flex-start;
+  font: 700 11px var(--mono);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.scam-badge.danger { background: var(--danger-soft); color: #991b1b; border: 1px solid var(--danger-line); }
+.scam-badge.warn { background: var(--warn-soft); color: #92400e; border: 1px solid var(--warn-line); }
+
+.scam-quote {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  border-left: 3px solid var(--brand);
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.scam-flags {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 13px;
+  flex: 1;
+}
+
+.try-scam-btn {
+  margin-top: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  border: 1px solid var(--brand-line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.try-scam-btn:hover { background: var(--brand); color: #ffffff; }
+
+.emergency-banner {
+  background: linear-gradient(135deg, #7f1d1d, #991b1b);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.emergency-pill {
+  display: inline-block;
+  font: 700 11px var(--mono);
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.emergency-head h2 { margin: 0 0 6px; font: 800 24px/1.25 var(--display); }
+.emergency-head p { margin: 0 0 20px; color: #fecaca; }
+
+.emergency-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.em-step {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.em-step span { font-size: 13px; color: #f8fafc; }
+
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.trust-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.muted-small { font-size: 13px; color: var(--ink-2); }
+
+.tech-curious {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+.tech-curious summary { font-weight: 700; cursor: pointer; color: var(--ink); }
+.tech-curious-body { margin-top: 10px; color: var(--ink-2); }
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.faq-item summary { font-weight: 700; cursor: pointer; color: var(--ink); }
+.faq-item p { margin: 10px 0 0; color: var(--ink-2); }
+
+.about-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.about-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  font: 800 18px var(--display);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.about-card h3 { margin: 4px 0 6px; font: 700 18px var(--display); }
+.about-card p { margin: 0; color: var(--ink-2); }
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-brand { display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
+.footer-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+.footer-link-btn,
+.link-btn,
+.site-footer a {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 14px;
+}
+.footer-link-btn:hover,
+.link-btn:hover,
+.site-footer a:hover { text-decoration: underline; }
+
+.legal-body { padding: 4px 0 8px; color: var(--ink-2); line-height: 1.6; }
+.legal-body h3 { margin: 0 0 10px; color: var(--ink); }
+
+@media (max-width: 960px) {
+  .steps-grid,
+  .scam-grid,
+  .emergency-steps,
+  .trust-grid,
+  .ba-grid,
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-sections { padding: 32px 16px; gap: 36px; }
+  .about-card { flex-direction: column; align-items: flex-start; }
+  .emergency-banner { padding: 20px; }
+  .utility-bar { padding: 10px 14px; }
+}
